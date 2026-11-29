@@ -36,6 +36,7 @@ If documentation and implementation disagree, report the mismatch and verify aga
 - Avoid broad refactors and generated-file churn. Keep each PR focused on its Issue.
 - Do not add an abstraction until a real second use case or clear complexity reduction justifies it.
 - Perform a documentation-impact review for every task. When behavior, rules, data formats, APIs, architecture, project structure, setup or workflows change, update the existing canonical document in the same branch and PR. Do not defer required documentation to a later cleanup task.
+- After every PR merge, inspect the resulting `main` and run the mandatory post-merge documentation sync defined in [WORKFLOW.md](WORKFLOW.md). Verify that the canonical docs match the merged implementation; create a focused follow-up documentation PR if the merged PR did not fully synchronize them. Update the project snapshot/handoff when the merge changes them.
 - If no documentation change is warranted, record in the PR why the change has no lasting user-facing, API, data, architecture or workflow impact. Do not create documentation churn for trivial internal changes.
 
 ## Agent-owned execution and user involvement

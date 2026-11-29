@@ -62,6 +62,17 @@ Keep documentation synchronized with the implemented behavior. Update obsolete e
 
 The PR must state which documents were updated. When no document needs changing, record that the impact was reviewed and explain briefly why no durable information changed. Do not create session logs or documentation-only churn for trivial internal changes. Missing required documentation updates block implementation-ready status.
 
+### Mandatory post-merge documentation sync
+
+Every merged PR triggers a documentation synchronization pass before dependent implementation work continues:
+1. Inspect the merge commit and the resulting `main` tree; do not rely only on the PR description or its pre-merge branch.
+2. Compare the merged behavior, data, APIs, architecture and project status with their canonical documents.
+3. If the PR already updated every affected document accurately, verify those updates on `main`; do not create a redundant documentation PR.
+4. If any canonical document is missing, stale or inconsistent, create a focused follow-up documentation PR and run the documentation validator.
+5. Update `WORKFLOW.md`'s snapshot, review date and next handoff whenever the merge changes project status or the next action.
+
+The post-merge pass is mandatory even when the PR itself is documentation-only. It does not mean rewriting unrelated documents; it means proving that the documentation on `main` matches the merged repository state. A merge is not documentation-synchronized until this review is complete.
+
 ## 6. Open and maintain a Pull Request
 
 A PR is one reviewable solution to an Issue and may contain multiple related files and commits. Explain the problem, outcome, solution, decisions, non-goals, limitations and verification evidence. Use the PR template.
@@ -85,7 +96,7 @@ CI is a hard gate before an implementation is reported as ready or handed to the
 
 **Implementation-ready for owner review** means acceptance criteria are met, relevant code/tests/data are updated, documentation impact has been reviewed and affected canonical docs are synchronized (or the PR records why no update is needed), local and feature-specific checks pass, the full diff has been reviewed, and all required CI checks pass on the latest PR head commit. Any required experiential validation must also be completed by the owner, or clearly identified as the only remaining owner decision.
 
-A task is **closed/done in the repository** only when the owner has reviewed and merged the PR and the linked Issue is resolved. Implementation-ready and merged are distinct states: the agent is responsible for preparing a complete, verified PR; merge authority stays with the repository owner.
+A task is **closed/done in the repository** only when the owner has reviewed and merged the PR and the linked Issue is resolved. Implementation-ready and merged are distinct states: the agent is responsible for preparing a complete, verified PR; merge authority stays with the repository owner. After merge, the mandatory documentation synchronization pass must also be completed before dependent work proceeds.
 
 ## 9. Canonical engineering standards
 
