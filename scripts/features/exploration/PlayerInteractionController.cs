@@ -96,51 +96,83 @@ namespace RPG2D.Features.Exploration
                 return null;
             }
 
-            int nearestCollisionIndex = -1;
-            float nearestDistanceSquared = float.MaxValue;
+            Vector2 facingDirection = _playerAnimationController.FacingDirection.Normalized();
+            Vector2 castOrigin = _interactionShapeCast.GlobalPosition;
+
+            DialogueInteractableController? nearestInteractable = null;
+            float nearestInteractableDistance = float.MaxValue;
+            float nearestWorldOccluderDistance = float.MaxValue;
 
             for (int index = 0; index < collisionCount; index++)
             {
-                Vector2 collisionPoint = _interactionShapeCast.GetCollisionPoint(index);
-                float distanceSquared = _interactionShapeCast.GlobalPosition.DistanceSquaredTo(collisionPoint);
-
-                if (distanceSquared < nearestDistanceSquared)
+                if (_interactionShapeCast.GetCollider(index) is not CollisionObject2D collider)
                 {
-                    nearestDistanceSquared = distanceSquared;
-                    nearestCollisionIndex = index;
+                    continue;
+                }
+
+                Vector2 collisionPoint = _interactionShapeCast.GetCollisionPoint(index);
+                float projectedDistance = Mathf.Max(
+                    0.0f,
+                    (collisionPoint - castOrigin).Dot(facingDirection)
+                );
+
+                DialogueInteractableController? interactable = FindInteractableOwner(collider);
+                if (interactable != null)
+                {
+                    Vector2 directionToInteractable = interactable.GlobalPosition - castOrigin;
+                    if (directionToInteractable.Dot(facingDirection) <= 0.0f)
+                    {
+                        continue;
+                    }
+
+                    bool isInteractionArea =
+                        collider is Area2D &&
+                        (collider.CollisionLayer & InteractionCollisionMask) != 0u;
+
+                    if (isInteractionArea && projectedDistance < nearestInteractableDistance)
+                    {
+                        nearestInteractable = interactable;
+                        nearestInteractableDistance = projectedDistance;
+                    }
+
+                    // A solid collider belonging to an interactable is part of that same target,
+                    // not an independent wall that should hide its InteractionArea.
+                    continue;
+                }
+
+                bool isWorldOccluder =
+                    (collider.CollisionLayer & WorldCollisionMask) != 0u;
+
+                if (isWorldOccluder && projectedDistance < nearestWorldOccluderDistance)
+                {
+                    nearestWorldOccluderDistance = projectedDistance;
                 }
             }
 
-            if (nearestCollisionIndex < 0 ||
-                _interactionShapeCast.GetCollider(nearestCollisionIndex) is not Node collider)
+            if (nearestInteractable == null ||
+                nearestWorldOccluderDistance <= nearestInteractableDistance)
             {
                 return null;
             }
 
-            if (collider is Area2D interactionArea &&
-                interactionArea.CollisionLayer != InteractionCollisionMask)
+            return nearestInteractable;
+        }
+
+        private static DialogueInteractableController? FindInteractableOwner(Node collider)
+        {
+            Node? currentNode = collider;
+
+            while (currentNode != null)
             {
-                return null;
+                if (currentNode is DialogueInteractableController interactable)
+                {
+                    return interactable;
+                }
+
+                currentNode = currentNode.GetParent();
             }
 
-            DialogueInteractableController? interactable =
-                collider.GetParent() as DialogueInteractableController
-                ?? collider.GetParent()?.GetParent() as DialogueInteractableController;
-
-            if (interactable == null)
-            {
-                return null;
-            }
-
-            Vector2 directionToInteractable =
-                interactable.GlobalPosition - _interactionShapeCast.GlobalPosition;
-
-            if (directionToInteractable.Dot(_playerAnimationController.FacingDirection) <= 0.0f)
-            {
-                return null;
-            }
-
-            return interactable;
+            return null;
         }
 
         private void HandleInteractionInput()

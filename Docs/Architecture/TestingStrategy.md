@@ -78,6 +78,17 @@ python Tools/Validate.py --base origin/main --head HEAD
 
 For a PR branch, add `--branch <branch-name> --check-branch`. The unified script runs Python tooling tests, the TSCN structure checker, Markdown link/anchor validation, changed-path/JSON naming validation and .NET Release tests. It stops at the first failed command and propagates the non-zero exit code. GitHub Actions calls the same entry point.
 
+## Interaction occlusion playtest
+
+For changes to forward-facing interaction detection, use `scenes/prototypes/terminal_interaction_test.tscn` and verify the collision ordering with actual input:
+
+- Stand on the Player side of `NpcOcclusionTestWall`, face the NPC through the wall and confirm that no interaction prompt appears and pressing E does not open dialogue.
+- Walk around the end of the wall until there is a clear path to the NPC; confirm that the prompt appears and E opens dialogue.
+- Stand close to an NPC, turn away, and confirm that its prompt disappears and it cannot be activated behind the Player.
+- Confirm that the Terminal still exposes its prompt and opens its dialogue when approached from an unobstructed side.
+
+A successful scene import or C# build does not prove these spatial collision behaviors; record manual results separately from CI.
+
 ## Test quality
 - Tests must be deterministic and independent of wall-clock time, network and machine-specific paths unless explicitly testing that dependency.
 - Avoid arbitrary sleeps; use controlled inputs or synchronization.
