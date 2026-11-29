@@ -2,7 +2,7 @@
 
 **Repository:** [TN13007/rpg-2d](https://github.com/TN13007/rpg-2d)  
 **Engine:** Godot 4.7.2 .NET / C#  
-**Last reviewed:** 2026-11-27
+**Last reviewed:** 2026-11-30
 
 This is the single changing project-status and handoff tracker. Do not create separate session logs, status trackers, decision logs or learning trackers. Latest `main` is the implemented baseline; open or unmerged PRs are proposals.
 
@@ -34,6 +34,7 @@ Validate one complete player journey before expanding the system set. Design dir
 - PR [#28 — typed item hierarchy](https://github.com/TN13007/rpg-2d/pull/28) is merged into `main`.
 - PR [#24 — Shop purchase flow](https://github.com/TN13007/rpg-2d/pull/24) is merged. The Shop transaction flow is now part of `main`.
 - PR [#30 — Shop UI redesign](https://github.com/TN13007/rpg-2d/pull/30) is merged. The Shop transaction screen has a clearer visual hierarchy; its mode selector is being moved into Dialogue by Issue [#31 — Shop dialogue modes](https://github.com/TN13007/rpg-2d/issues/31).
+- PR [#38 — RPG2D architecture audit](https://github.com/TN13007/rpg-2d/pull/38) is merged. The current architecture baseline and recommended implementation sequence are documented in [Architecture Audit](Docs/Architecture/ArchitectureAudit.md).
 
 ## Agent-owned delivery protocol
 
@@ -48,6 +49,7 @@ Validate one complete player journey before expanding the system set. Design dir
 7. **CI hard gate:** verify every required check and every applicable CI job has completed successfully on the exact latest PR head commit. A green result on an older commit is not sufficient. If CI fails, inspect the failing job/log, fix code or configuration issues, push and repeat verification. Retry transient infrastructure failures where appropriate. Never report implementation-ready status or ask for user playtesting before this gate passes. If CI cannot run because of an external service, missing permission or repository configuration, report the specific blocker and do not claim success.
 8. **User validation:** request manual playtesting only for behavior that cannot be reliably established through automated checks or available runtime inspection, such as game feel, timing, visual readability or an input/scene interaction that requires hands-on play. First complete the technical checks and CI gate. Give the user a short, specific test target and identify the exact PR commit being tested. If the user reports a defect, resume the verify-and-repair loop, push the fix and pass CI again before the next handoff. If the change is adequately covered by automation, do not request a redundant manual test.
 9. **Deliver:** update the PR with the actual implementation, decisions, test evidence, limitations and any remaining user-validation result. Update this handoff only when the current project state or next action changes. Report the result only after the applicable completion gates are satisfied. Do not merge unless the repository owner explicitly authorizes it.
+10. **Post-merge documentation sync (mandatory):** after every PR is merged, inspect the merge commit and the resulting `main` state before starting dependent work. Compare the merged changes with the canonical documents and update any document that is missing, stale or inconsistent with the implementation. If the PR already contains the complete documentation update, verify that it is accurate on `main`; do not create a duplicate follow-up PR. If documentation is incomplete, create a focused follow-up documentation branch/PR and pass the documentation validation before treating the merge handoff as synchronized. Update the `WORKFLOW.md` snapshot, last-reviewed date and next handoff whenever the merge changes project status or the next action. Never assume that a passing CI or a merged PR automatically means documentation is synchronized.
 
 ### Implementation-ready and completion criteria
 
@@ -88,6 +90,8 @@ When the change affects durable project knowledge:
 Every PR must record the documentation-impact decision. If no document needs changing, explicitly say that documentation was reviewed and no update is required, with a short reason (for example: internal refactor with no user-visible, API, data, architecture or workflow change). Do not create a changelog, session note or prose document for a trivial change merely to satisfy a checkbox.
 
 Documentation synchronization is complete only when affected documents match the implementation and their applicable Markdown/link/anchor validation passes. A missing required documentation update blocks implementation-ready status just like a failing test.
+
+**Every merge triggers a post-merge documentation pass.** Review the merged PR against the new `main` baseline, even when the PR was documentation-only or already included documentation changes. Confirm that the canonical documents describe the merged implementation and that `WORKFLOW.md` reflects the current project snapshot and next handoff. If the PR's documentation is already complete, no duplicate edit is needed; if it is incomplete or inaccurate, update the canonical source in a follow-up PR. Do not rewrite unrelated documents or create a changelog. The next implementation task must not proceed on the assumption that documentation is current until this pass is complete.
 
 ### Verification selection
 
