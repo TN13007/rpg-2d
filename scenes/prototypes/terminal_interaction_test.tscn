@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/world/interactables/terminal.tscn" id="2_terminal"]
@@ -9,6 +9,9 @@ size = Vector2(660, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vertical_wall"]
 size = Vector2(20, 380)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_npc_test_wall"]
+size = Vector2(72, 12)
 
 [node name="TerminalInteractionTest" type="Node2D"]
 
@@ -59,3 +62,16 @@ position = Vector2(100, 0)
 
 [node name="Npc" parent="YSort" instance=ExtResource("3_npc")]
 position = Vector2(0, 100)
+
+[node name="NpcOcclusionTestWall" type="StaticBody2D" parent="YSort"]
+position = Vector2(-50, 50)
+rotation = 0.785398
+collision_layer = 1
+collision_mask = 1
+
+[node name="WallVisual" type="Polygon2D" parent="YSort/NpcOcclusionTestWall"]
+polygon = PackedVector2Array(-36, -6, 36, -6, 36, 6, -36, 6)
+color = Color(0.34, 0.38, 0.42, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSort/NpcOcclusionTestWall"]
+shape = SubResource("RectangleShape2D_npc_test_wall")
