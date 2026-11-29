@@ -26,6 +26,13 @@ Describe responsibilities, data flow, scene/resource changes and compatibility i
 
 Documents updated (or reason no update is needed):
 
+## Post-merge documentation sync (complete after merge)
+- [ ] Reviewed the merged PR against the resulting `main` tree.
+- [ ] Confirmed all affected canonical documents accurately describe the merged implementation.
+- [ ] Opened a focused follow-up documentation PR if any canonical document was missing or stale.
+- [ ] Updated `WORKFLOW.md` snapshot/handoff if project status or next action changed.
+- [ ] No follow-up documentation change was needed because the documentation in this PR is complete and accurate.
+
 ## Tests and verification
 Record actual commands and observed results. Do not check an item unless it was run.
 - [ ] Python validator unit tests passed.
