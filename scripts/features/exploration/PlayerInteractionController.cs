@@ -100,8 +100,8 @@ namespace RPG2D.Features.Exploration
             Vector2 castOrigin = _interactionShapeCast.GlobalPosition;
 
             DialogueInteractableController? nearestInteractable = null;
-            float nearestInteractableDistance = float.MaxValue;
-            float nearestWorldOccluderDistance = float.MaxValue;
+            float nearestInteractableDistanceSquared = float.MaxValue;
+            HashSet<DialogueInteractableController> checkedInteractables = new();
 
             for (int index = 0; index < collisionCount; index++)
             {
@@ -110,52 +110,72 @@ namespace RPG2D.Features.Exploration
                     continue;
                 }
 
-                Vector2 collisionPoint = _interactionShapeCast.GetCollisionPoint(index);
-                float projectedDistance = Mathf.Max(
-                    0.0f,
-                    (collisionPoint - castOrigin).Dot(facingDirection)
-                );
-
-                DialogueInteractableController? interactable = FindInteractableOwner(collider);
-                if (interactable != null)
+                if (collider is not Area2D ||
+                    (collider.CollisionLayer & InteractionCollisionMask) == 0u)
                 {
-                    Vector2 directionToInteractable = interactable.GlobalPosition - castOrigin;
-                    if (directionToInteractable.Dot(facingDirection) <= 0.0f)
-                    {
-                        continue;
-                    }
-
-                    bool isInteractionArea =
-                        collider is Area2D &&
-                        (collider.CollisionLayer & InteractionCollisionMask) != 0u;
-
-                    if (isInteractionArea && projectedDistance < nearestInteractableDistance)
-                    {
-                        nearestInteractable = interactable;
-                        nearestInteractableDistance = projectedDistance;
-                    }
-
-                    // A solid collider belonging to an interactable is part of that same target,
-                    // not an independent wall that should hide its InteractionArea.
                     continue;
                 }
 
-                bool isWorldOccluder =
-                    (collider.CollisionLayer & WorldCollisionMask) != 0u;
-
-                if (isWorldOccluder && projectedDistance < nearestWorldOccluderDistance)
+                DialogueInteractableController? interactable = FindInteractableOwner(collider);
+                if (interactable == null || !checkedInteractables.Add(interactable))
                 {
-                    nearestWorldOccluderDistance = projectedDistance;
+                    continue;
+                }
+
+                Vector2 directionToInteractable = interactable.GlobalPosition - castOrigin;
+                if (directionToInteractable.Dot(facingDirection) <= 0.0f)
+                {
+                    continue;
+                }
+
+                if (!HasLineOfSightToInteractable(castOrigin, interactable))
+                {
+                    continue;
+                }
+
+                float distanceSquared = directionToInteractable.LengthSquared();
+                if (distanceSquared < nearestInteractableDistanceSquared)
+                {
+                    nearestInteractable = interactable;
+                    nearestInteractableDistanceSquared = distanceSquared;
                 }
             }
 
-            if (nearestInteractable == null ||
-                nearestWorldOccluderDistance <= nearestInteractableDistance)
+            return nearestInteractable;
+        }
+
+        private bool HasLineOfSightToInteractable(
+            Vector2 castOrigin,
+            DialogueInteractableController interactable)
+        {
+            Godot.Collections.Array<Rid> excludedRids = new();
+            excludedRids.Add(_playerController.GetRid());
+
+            PhysicsRayQueryParameters2D query = PhysicsRayQueryParameters2D.Create(
+                castOrigin,
+                interactable.GlobalPosition,
+                WorldCollisionMask,
+                excludedRids
+            );
+            query.CollideWithAreas = false;
+            query.CollideWithBodies = true;
+
+            Godot.Collections.Dictionary result =
+                GetWorld2D().DirectSpaceState.IntersectRay(query);
+
+            if (result.Count == 0)
             {
-                return null;
+                return true;
             }
 
-            return nearestInteractable;
+            if (result["collider"].AsGodotObject() is not Node hitNode)
+            {
+                return false;
+            }
+
+            // The target's own solid collider is expected to be the first world-layer hit.
+            // Any other world collider blocks interaction, even if it is very close to the target.
+            return FindInteractableOwner(hitNode) == interactable;
         }
 
         private static DialogueInteractableController? FindInteractableOwner(Node collider)
