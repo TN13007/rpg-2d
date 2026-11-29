@@ -161,7 +161,7 @@ namespace RPG2D.Features.Exploration
             query.CollideWithBodies = true;
 
             Godot.Collections.Dictionary result =
-                GetWorld2D().DirectSpaceState.IntersectRay(query);
+                _playerController.GetWorld2D().DirectSpaceState.IntersectRay(query);
 
             if (result.Count == 0)
             {
