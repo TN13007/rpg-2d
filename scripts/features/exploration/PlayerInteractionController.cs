@@ -123,8 +123,24 @@ namespace RPG2D.Features.Exploration
                 return null;
             }
 
-            return collider.GetParent() as DialogueInteractableController
+            DialogueInteractableController? interactable =
+                collider.GetParent() as DialogueInteractableController
                 ?? collider.GetParent()?.GetParent() as DialogueInteractableController;
+
+            if (interactable == null)
+            {
+                return null;
+            }
+
+            Vector2 directionToInteractable =
+                interactable.GlobalPosition - _interactionShapeCast.GlobalPosition;
+
+            if (directionToInteractable.Dot(_playerAnimationController.FacingDirection) <= 0.0f)
+            {
+                return null;
+            }
+
+            return interactable;
         }
 
         private void HandleInteractionInput()
