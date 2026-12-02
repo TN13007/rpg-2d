@@ -6,7 +6,7 @@ import json
 import re
 import subprocess
 import sys
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 PASCAL = re.compile(r"^[A-Z][A-Za-z0-9]*$")
 CAMEL = re.compile(r"^[a-z][A-Za-z0-9]*$")
@@ -115,6 +115,39 @@ def validate_json(path):
     return issues
 
 
+def validate_input_actions(path):
+    """Validate authored Input Action identifiers in project.godot."""
+    try:
+        lines = Path(path).read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeError) as error:
+        return [f"{path}: cannot read project settings: {error}"]
+
+    issues = []
+    in_input_section = False
+    for line_number, raw_line in enumerate(lines, start=1):
+        line = raw_line.strip()
+        if not line or line.startswith((";", "#")):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            in_input_section = line == "[input]"
+            continue
+        if not in_input_section or "=" not in line:
+            continue
+
+        raw_name, value = line.split("=", 1)
+        if not value.lstrip().startswith("{"):
+            continue
+        action_name = raw_name.strip()
+        if action_name.startswith('"') and action_name.endswith('"'):
+            action_name = action_name[1:-1]
+        if not SNAKE.fullmatch(action_name):
+            issues.append(
+                f"{path}:{line_number}: Input Action '{action_name}' must use snake_case."
+            )
+
+    return issues
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", required=True)
@@ -132,6 +165,8 @@ def main():
         issues.append(f"Branch '{args.branch}' must match '<type>/issue-<number>-<kebab-case-description>'.")
     for _, path in changes:
         issues.extend(validate_path(path))
+        if path == "project.godot":
+            issues.extend(validate_input_actions(path))
         if path.lower().endswith(".json"):
             issues.extend(validate_json(path))
     if issues:

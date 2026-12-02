@@ -34,7 +34,9 @@ Validate one complete player journey before expanding the system set. Design dir
 - PR [#28 — typed item hierarchy](https://github.com/TN13007/rpg-2d/pull/28) is merged into `main`.
 - PR [#24 — Shop purchase flow](https://github.com/TN13007/rpg-2d/pull/24) is merged. The Shop transaction flow is now part of `main`.
 - PR [#30 — Shop UI redesign](https://github.com/TN13007/rpg-2d/pull/30) and PR [#31 — dialogue-driven Shop modes](https://github.com/TN13007/rpg-2d/pull/31) are merged. Shop Buy/Sell mode selection now belongs to the shared Dialogue graph.
-- PR [#38 — RPG2D architecture audit](https://github.com/TN13007/rpg-2d/pull/38) is merged. The current architecture baseline and recommended implementation sequence are documented in [Architecture Audit](Docs/Architecture/ArchitectureAudit.md).\n- PR [#41 — mandatory post-merge documentation sync](https://github.com/TN13007/rpg-2d/pull/41) is merged. Every merge now requires a documentation synchronization pass before dependent implementation work continues.\n- Draft PR [#32 — first reusable NPC interaction](https://github.com/TN13007/rpg-2d/pull/32) proposes a reusable front-facing interaction contract for NPCs and Terminals; it is not part of `main` until reviewed and merged.
+- PR [#38 — RPG2D architecture audit](https://github.com/TN13007/rpg-2d/pull/38) is merged. The current architecture baseline and recommended implementation sequence are documented in [Architecture Audit](Docs/Architecture/ArchitectureAudit.md).
+- PR [#41 — mandatory post-merge documentation sync](https://github.com/TN13007/rpg-2d/pull/41) is merged. Every merge now requires a documentation synchronization pass before dependent implementation work continues.
+- Draft PR [#32 — first reusable NPC interaction](https://github.com/TN13007/rpg-2d/pull/32) proposes a reusable front-facing interaction contract for NPCs and Terminals; it is not part of `main` until reviewed and merged.
 
 ## Agent-owned delivery protocol
 

@@ -22,6 +22,7 @@ SECTION_ORDER = {
 HEADER_PATTERN = re.compile(r'^\[(gd_scene|ext_resource|sub_resource|node|connection)(?:\s+(.*?))?\]\s*(?:;.*)?$')
 RESOURCE_REFERENCE = re.compile(r'\b(ExtResource|SubResource)\s*\(\s*"([^"]+)"\s*\)')
 RESOURCE_PATH = re.compile(r'"(res://[^"]+)"')
+NODE_NAME = re.compile(r"^[A-Z][A-Za-z0-9]*$")
 
 
 @dataclass(frozen=True)
@@ -115,6 +116,12 @@ def validate_scene(scene_path: Path, project_root: Path) -> list[SceneIssue]:
             parent = _quoted_value(raw_attributes, "parent")
             if not name:
                 issues.append(SceneIssue(scene_path, line_number, "[node] is missing a quoted name"))
+            elif not NODE_NAME.fullmatch(name):
+                issues.append(SceneIssue(
+                    scene_path,
+                    line_number,
+                    f"node name {name!r} must use PascalCase",
+                ))
             if not node_type and "instance=" not in raw_attributes:
                 issues.append(SceneIssue(scene_path, line_number, "[node] must declare type or instance"))
             if name:
