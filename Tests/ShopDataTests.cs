@@ -365,6 +365,19 @@ namespace RPG2D.Tests
             Assert.Equal(ShopFeedbackKind.Error, shopData.Feedback.Kind);
         }
 
+
+        [Fact]
+        public void ShopState_WhenAuthoredDefinitionContainsNegativeStock_RejectsIt()
+        {
+            ShopState shopState = new();
+            ShopDefinition shop = CreateShop();
+            shop.Items[0].Stock = -1;
+
+            Assert.Throws<InvalidOperationException>(
+                () => shopState.GetOrInitializeStock(shop)
+            );
+        }
+
         private static Item GetItem(ItemDatabase itemDatabase, string itemId)
         {
             Assert.True(itemDatabase.TryGetItem(itemId, out Item item));
