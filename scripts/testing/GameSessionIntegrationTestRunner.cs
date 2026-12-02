@@ -23,8 +23,30 @@ namespace RPG2D.Testing
         public override void _Ready()
         {
             ProcessMode = ProcessModeEnum.Always;
-            Reparent(GetTree().Root);
+
+            if (!IsIntegrationTestRequested())
+            {
+                return;
+            }
+
             _ = RunIntegrationTestsAsync();
+        }
+
+        private static bool IsIntegrationTestRequested()
+        {
+            foreach (string argument in OS.GetCmdlineUserArgs())
+            {
+                if (string.Equals(
+                    argument,
+                    "--session-integration-test",
+                    StringComparison.Ordinal
+                ))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private async Task RunIntegrationTestsAsync()

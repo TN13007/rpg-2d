@@ -18,6 +18,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 GameSessionHost="*res://scripts/bootstrap/GameSessionHost.cs"
+GameSessionIntegrationTestRunner="*res://scripts/testing/GameSessionIntegrationTestRunner.cs"
 
 [display]
 
