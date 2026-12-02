@@ -2,7 +2,7 @@
 
 **Repository:** [TN13007/rpg-2d](https://github.com/TN13007/rpg-2d)  
 **Engine:** Godot 4.7.2 .NET / C#  
-**Last reviewed:** 2026-11-30
+**Last reviewed:** 2026-12-03
 
 This is the single changing project-status and handoff tracker. Do not create separate session logs, status trackers, decision logs or learning trackers. Latest `main` is the implemented baseline; open or unmerged PRs are proposals.
 
