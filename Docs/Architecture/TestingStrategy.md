@@ -72,6 +72,12 @@ For the initial player movement prototype, manually verify:
 
 The CI workflow also launches the configured main scene headlessly for three frames after the C# build. This catches scene/resource startup failures, but does not prove interactive controls or collision feel. Use headless import/build/smoke checks where supported, but do not claim they replace manual playtesting.
 
+## ControlLock integration test
+
+The CI workflow runs `scripts/testing/ControlLockIntegrationTestRunner.cs` only when invoked with `--control-lock-integration-test`. It instantiates the real Player scene and verifies movement before locking, zero velocity and stable position while locked, idle animation while locked, independent nested token release, movement restoration after the final release, and Shop token acquisition/release including ShopController scene-tree teardown. Normal game launches leave this runner idle.
+
+This automated scene test does not replace manual verification of Dialogue UI cancellation, DialogueController teardown, or the full Terminal/NPC/Shop journey. Record those separately in the PR.
+
 ## Local and CI validation
 
 Run from the repository root:

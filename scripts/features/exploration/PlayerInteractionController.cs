@@ -29,6 +29,7 @@ namespace RPG2D.Features.Exploration
 
         private int _selectedChoiceIndex;
         private bool _isInteractionOpen;
+        private IDisposable? _dialogueLockToken;
 
         public override void _Ready()
         {
@@ -52,7 +53,7 @@ namespace RPG2D.Features.Exploration
 
             _shopController = new ShopController();
             AddChild(_shopController);
-            _shopController.Configure(_playerData, itemDatabase);
+            _shopController.Configure(_playerData, itemDatabase, _playerController.ControlLock);
             _shopController.LeaveRequested += ReturnToDialogueMenu;
         }
 
@@ -339,10 +340,10 @@ namespace RPG2D.Features.Exploration
                 return;
             }
 
+            _dialogueLockToken ??= _playerController.ControlLock.Acquire(LockOwners.Dialogue);
             _isInteractionOpen = true;
             ShowDialogue(dialogue);
             _interactionUi.SetPromptVisible(false);
-            _playerController.SetPhysicsProcess(false);
         }
 
         private void OpenShop(ShopMode mode)
@@ -407,8 +408,19 @@ namespace RPG2D.Features.Exploration
             _choiceOptions = Array.Empty<DialogueChoiceDefinition>();
             _shopController.Close();
             _interactionUi.HideInteraction();
-            _playerController.SetPhysicsProcess(true);
+            ReleaseDialogueLock();
             _interactionUi.SetPromptVisible(_currentInteractable != null);
+        }
+
+        public override void _ExitTree()
+        {
+            ReleaseDialogueLock();
+        }
+
+        private void ReleaseDialogueLock()
+        {
+            _dialogueLockToken?.Dispose();
+            _dialogueLockToken = null;
         }
     }
 }
