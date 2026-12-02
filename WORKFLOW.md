@@ -111,9 +111,9 @@ Do not request manual testing merely to repeat assertions already proven by reli
 
 ## Current handoff
 
-**Current delivery:** Issue [#46 — GameSession composition root and deterministic WorldClock](https://github.com/TN13007/rpg-2d/issues/46) is implemented on [PR #55](https://github.com/TN13007/rpg-2d/pull/55). The branch includes merged PR #54's token-based ControlLock and preserves both Godot integration runners. Exact-head CI passed on `efb5bfaa89e080ed7233618e983d2aec53b951d5` (push run #486 and PR run #487). The remaining owner gate is the normal-launch and Terminal/NPC/Shop regression playtest.
+**Current delivery:** Issue [#46 — GameSession composition root and deterministic WorldClock](https://github.com/TN13007/rpg-2d/issues/46) is implemented on [PR #55](https://github.com/TN13007/rpg-2d/pull/55). The branch includes merged PR #54's token-based ControlLock and preserves both Godot integration runners. Exact-head CI passed on `efb5bfaa89e080ed7233618e983d2aec53b951d5` (push run #486 and PR run #487). The owner has completed the normal-launch, Player movement, Terminal/NPC and Shop Buy/Sell regression playtest and confirmed it works. PR #55 is ready for merge.
 
-**Next action:** owner playtests PR #55, then reviews and merges it when satisfied. After #46 is merged, verify the resulting `main` and synchronize canonical documentation before starting [Issue #47 — session-scoped ShopState](https://github.com/TN13007/rpg-2d/issues/47).
+**Next action:** owner reviews and merges PR #55. After #46 is merged, verify the resulting `main` and synchronize canonical documentation before starting [Issue #47 — session-scoped ShopState](https://github.com/TN13007/rpg-2d/issues/47).
 
 ## Learning evidence
 
