@@ -75,7 +75,7 @@ namespace RPG2D.Tests
         {
             ItemDatabase itemDatabase = CreateItemDatabase();
             PlayerData playerData = new(500);
-            ShopData shopData = new(CreateShop(), playerData, itemDatabase);
+            ShopData shopData = new(CreateShop(), playerData, itemDatabase, new ShopState());
 
             shopData.ChangeQuantity(1);
             ShopDataOutcome outcome = shopData.ConfirmSelection();
@@ -96,7 +96,7 @@ namespace RPG2D.Tests
             PlayerData playerData = new();
             Assert.True(playerData.TryAddItem(potion, 3));
 
-            ShopData shopData = new(CreateShop(), playerData, itemDatabase, ShopMode.Selling);
+            ShopData shopData = new(CreateShop(), playerData, itemDatabase, new ShopState(), ShopMode.Selling);
             Assert.Equal(ShopMode.Selling, shopData.Mode);
 
 
@@ -114,7 +114,7 @@ namespace RPG2D.Tests
             PlayerData playerData = new();
             Assert.True(playerData.TryAddItem(potion, 3));
 
-            ShopData shopData = new(CreateShop(), playerData, itemDatabase, ShopMode.Selling);
+            ShopData shopData = new(CreateShop(), playerData, itemDatabase, new ShopState(), ShopMode.Selling);
 
             shopData.ChangeQuantity(1);
             ShopDataOutcome outcome = shopData.ConfirmSelection();
@@ -134,7 +134,7 @@ namespace RPG2D.Tests
             PlayerData playerData = new(25);
             Assert.True(playerData.TryAddItem(key, 1));
 
-            ShopData shopData = new(CreateShop(), playerData, itemDatabase, ShopMode.Selling);
+            ShopData shopData = new(CreateShop(), playerData, itemDatabase, new ShopState(), ShopMode.Selling);
 
             shopData.ConfirmSelection();
 
@@ -149,7 +149,7 @@ namespace RPG2D.Tests
         {
             ItemDatabase itemDatabase = CreateItemDatabase();
             PlayerData playerData = new();
-            ShopData shopData = new(CreateShop(), playerData, itemDatabase);
+            ShopData shopData = new(CreateShop(), playerData, itemDatabase, new ShopState());
 
             shopData.MoveSelection(1);
 
@@ -161,7 +161,7 @@ namespace RPG2D.Tests
         {
             ItemDatabase itemDatabase = CreateItemDatabase();
             PlayerData playerData = new(1000);
-            ShopData shopData = new(CreateShop(), playerData, itemDatabase);
+            ShopData shopData = new(CreateShop(), playerData, itemDatabase, new ShopState());
 
             shopData.ChangeQuantity(1);
             shopData.ChangeQuantity(1);
@@ -188,7 +188,7 @@ namespace RPG2D.Tests
         {
             ItemDatabase itemDatabase = CreateItemDatabase();
             PlayerData playerData = new(500);
-            ShopData shopData = new(CreateShop(), playerData, itemDatabase);
+            ShopData shopData = new(CreateShop(), playerData, itemDatabase, new ShopState());
 
 
             Assert.Equal("Cửa hàng thử nghiệm", shopData.ShopName);
