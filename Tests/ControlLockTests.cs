@@ -22,12 +22,12 @@ namespace RPG2D.Tests
             IDisposable dialogueToken = controlLock.Acquire(LockOwners.Dialogue);
             IDisposable shopToken = controlLock.Acquire(LockOwners.Shop);
 
-            dialogueToken.Dispose();
+            shopToken.Dispose();
 
             Assert.True(controlLock.IsLocked);
-            Assert.Equal(new[] { LockOwners.Shop }, controlLock.GetOutstandingOwnerTags());
+            Assert.Equal(new[] { LockOwners.Dialogue }, controlLock.GetOutstandingOwnerTags());
 
-            shopToken.Dispose();
+            dialogueToken.Dispose();
 
             Assert.False(controlLock.IsLocked);
         }
@@ -39,13 +39,13 @@ namespace RPG2D.Tests
             IDisposable firstToken = controlLock.Acquire(LockOwners.Dialogue);
             IDisposable secondToken = controlLock.Acquire(LockOwners.Shop);
 
-            firstToken.Dispose();
-            firstToken.Dispose();
+            secondToken.Dispose();
+            secondToken.Dispose();
 
             Assert.True(controlLock.IsLocked);
-            Assert.Equal(new[] { LockOwners.Shop }, controlLock.GetOutstandingOwnerTags());
+            Assert.Equal(new[] { LockOwners.Dialogue }, controlLock.GetOutstandingOwnerTags());
 
-            secondToken.Dispose();
+            firstToken.Dispose();
 
             Assert.False(controlLock.IsLocked);
         }
