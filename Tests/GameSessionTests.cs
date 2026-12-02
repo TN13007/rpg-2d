@@ -17,7 +17,7 @@ namespace RPG2D.Tests
             PlayerDataState playerData = new();
             WorldClock worldClock = new(dayIndex: 2, minuteOfDay: 480);
 
-            GameSession session = new(itemDatabase, playerData, worldClock);
+            GameSession session = new(itemDatabase, playerData, worldClock, new ShopState());
 
             Assert.Same(itemDatabase, session.ItemDatabase);
             Assert.Same(playerData, session.PlayerData);
