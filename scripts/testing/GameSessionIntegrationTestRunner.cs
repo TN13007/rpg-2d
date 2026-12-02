@@ -4,6 +4,7 @@ using Godot;
 using RPG2D.Bootstrap;
 using RPG2D.Core;
 using RPG2D.Features.Exploration;
+using RPG2D.Features.Interaction;
 using RPG2D.Features.Interaction.Data;
 using RPG2D.Features.Shop;
 using RPG2D.Features.PlayerData;
@@ -111,6 +112,12 @@ namespace RPG2D.Testing
                     originalItemDatabase,
                     "PlayerMovementTest"
                 );
+                VerifyTerminalDialogue(
+                    sceneTree,
+                    "Terminal",
+                    "player_movement_terminal",
+                    "PlayerMovementTest"
+                );
 
                 int dayBeforePause = originalWorldClock.DayIndex;
                 int minuteBeforePause = originalWorldClock.MinuteOfDay;
@@ -162,6 +169,12 @@ namespace RPG2D.Testing
                     originalItemDatabase,
                     "TerminalInteractionTest"
                 );
+                VerifyTerminalDialogue(
+                    sceneTree,
+                    "YSort/Terminal",
+                    "terminal_intro",
+                    "TerminalInteractionTest"
+                );
 
                 GD.Print("GameSession scene-change integration test passed.");
             }
@@ -176,6 +189,35 @@ namespace RPG2D.Testing
             }
 
             sceneTree.Quit(exitCode);
+        }
+
+        private static void VerifyTerminalDialogue(
+            SceneTree sceneTree,
+            string terminalPath,
+            string expectedDialogueId,
+            string sceneName
+        )
+        {
+            if (sceneTree.CurrentScene == null)
+            {
+                throw new InvalidOperationException(
+                    $"{sceneName} has no active scene root."
+                );
+            }
+
+            DialogueInteractableController terminal =
+                sceneTree.CurrentScene.GetNode<DialogueInteractableController>(terminalPath);
+            if (!string.Equals(
+                terminal.DialogueId,
+                expectedDialogueId,
+                StringComparison.OrdinalIgnoreCase
+            ))
+            {
+                throw new InvalidOperationException(
+                    $"{sceneName} Terminal should use dialogue '{expectedDialogueId}', " +
+                    $"but uses '{terminal.DialogueId}'."
+                );
+            }
         }
 
         private static void VerifySceneTransitionDialogue(
