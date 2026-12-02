@@ -34,6 +34,9 @@ namespace RPG2D.Testing
 
             try
             {
+                // Wait until _Ready has finished before replacing the active scene.
+                await WaitForFrames(sceneTree, 1);
+
                 GameSessionHost sessionHost =
                     sceneTree.Root.GetNode<GameSessionHost>("GameSessionHost");
                 GameSession originalSession = sessionHost.Session;
