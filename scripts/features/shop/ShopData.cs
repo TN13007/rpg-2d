@@ -90,6 +90,7 @@ namespace RPG2D.Features.Shop
         private readonly ShopDefinition _shop;
         private readonly PlayerDataState _playerData;
         private readonly ItemDatabase _itemDatabase;
+        private readonly ShopState _shopState;
 
         private readonly ShopMode _mode;
         private int _selectedIndex;
@@ -100,12 +101,15 @@ namespace RPG2D.Features.Shop
             ShopDefinition shop,
             PlayerDataState playerData,
             ItemDatabase itemDatabase,
+            ShopState shopState,
             ShopMode mode = ShopMode.Buying
         )
         {
             _shop = shop ?? throw new ArgumentNullException(nameof(shop));
             _playerData = playerData ?? throw new ArgumentNullException(nameof(playerData));
             _itemDatabase = itemDatabase ?? throw new ArgumentNullException(nameof(itemDatabase));
+            _shopState = shopState ?? throw new ArgumentNullException(nameof(shopState));
+            _shopState.GetOrInitializeStock(_shop);
 
             if (!Enum.IsDefined(mode))
             {
@@ -237,6 +241,7 @@ namespace RPG2D.Features.Shop
         private List<ShopItemOption> BuildPurchaseItems()
         {
             List<ShopItemOption> items = new();
+            IReadOnlyDictionary<string, int> runtimeStock = _shopState.GetOrInitializeStock(_shop);
 
             foreach (ShopItemDefinition shopItem in _shop.Items)
             {
@@ -246,7 +251,7 @@ namespace RPG2D.Features.Shop
                         shopItem.ItemId,
                         hasItem ? item : null,
                         shopItem.Price,
-                        shopItem.Stock,
+                        runtimeStock.TryGetValue(shopItem.ItemId, out int stock) ? stock : 0,
                         0,
                         hasItem
                     )
@@ -309,7 +314,8 @@ namespace RPG2D.Features.Shop
                 return;
             }
 
-            if (shopItem.Stock < _selectedQuantity)
+            int availableStock = _shopState.GetStock(_shop, shopItem.ItemId);
+            if (availableStock < _selectedQuantity)
             {
                 _feedback = new ShopFeedback(
                     ShopFeedbackKind.Error,
@@ -330,10 +336,11 @@ namespace RPG2D.Features.Shop
                 return;
             }
 
-            shopItem.Stock -= purchasedQuantity;
-            if (shopItem.Stock > 0)
+            _shopState.DecrementStock(_shop, shopItem.ItemId, purchasedQuantity);
+            int remainingStock = _shopState.GetStock(_shop, shopItem.ItemId);
+            if (remainingStock > 0)
             {
-                _selectedQuantity = Math.Min(_selectedQuantity, shopItem.Stock);
+                _selectedQuantity = Math.Min(_selectedQuantity, remainingStock);
             }
 
             _feedback = new ShopFeedback(
