@@ -22,6 +22,8 @@ namespace RPG2D.Features.Exploration
         private TerminalInteractionUI _interactionUi = null!;
         private DialogueDatabase _dialogueDatabase = null!;
         private PlayerDataState _playerData = null!;
+        private ItemDatabase _itemDatabase = null!;
+        private bool _isConfigured;
         private ShopController _shopController = null!;
         private DialogueDefinition? _currentDialogue;
         private IReadOnlyList<DialogueChoiceDefinition> _choiceOptions =
@@ -30,6 +32,24 @@ namespace RPG2D.Features.Exploration
         private int _selectedChoiceIndex;
         private bool _isInteractionOpen;
         private IDisposable? _dialogueLockToken;
+
+        internal PlayerDataState ConfiguredPlayerData => _playerData;
+        internal ItemDatabase ConfiguredItemDatabase => _itemDatabase;
+
+        public void Configure(PlayerDataState playerData, ItemDatabase itemDatabase)
+        {
+            if (_isConfigured)
+            {
+                throw new InvalidOperationException(
+                    "PlayerInteractionController has already been configured."
+                );
+            }
+
+            _playerData = playerData ?? throw new ArgumentNullException(nameof(playerData));
+            _itemDatabase = itemDatabase ?? throw new ArgumentNullException(nameof(itemDatabase));
+            _shopController.Configure(_playerData, _itemDatabase, _playerController.ControlLock);
+            _isConfigured = true;
+        }
 
         public override void _Ready()
         {
@@ -43,8 +63,6 @@ namespace RPG2D.Features.Exploration
             _interactionShapeCast.CollideWithBodies = true;
 
             _dialogueDatabase = DialogueDatabase.Load();
-            ItemDatabase itemDatabase = ItemDatabase.Load();
-            _playerData = PlayerDataDatabase.Load(itemDatabase);
 
             _interactionUi = new TerminalInteractionUI();
             AddChild(_interactionUi);
@@ -53,12 +71,16 @@ namespace RPG2D.Features.Exploration
 
             _shopController = new ShopController();
             AddChild(_shopController);
-            _shopController.Configure(_playerData, itemDatabase, _playerController.ControlLock);
             _shopController.LeaveRequested += ReturnToDialogueMenu;
         }
 
         public override void _Process(double delta)
         {
+            if (!_isConfigured)
+            {
+                return;
+            }
+
             if (_isInteractionOpen)
             {
                 HandleInteractionInput();

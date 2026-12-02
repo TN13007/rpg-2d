@@ -1,0 +1,223 @@
+using System;
+using System.Threading.Tasks;
+using Godot;
+using RPG2D.Bootstrap;
+using RPG2D.Core;
+using RPG2D.Features.Exploration;
+using RPG2D.Features.PlayerData;
+using PlayerDataState = RPG2D.Features.PlayerData.PlayerData;
+
+namespace RPG2D.Testing
+{
+    /// <summary>
+    /// Headless integration runner that verifies session identity and dependency injection
+    /// across direct SceneTree.ChangeSceneToFile calls.
+    /// </summary>
+    public partial class GameSessionIntegrationTestRunner : Node
+    {
+        private const string PlayerMovementScenePath =
+            "res://scenes/prototypes/player_movement_test.tscn";
+        private const string TerminalInteractionScenePath =
+            "res://scenes/prototypes/terminal_interaction_test.tscn";
+
+        public override void _Ready()
+        {
+            ProcessMode = ProcessModeEnum.Always;
+
+            if (!IsIntegrationTestRequested())
+            {
+                return;
+            }
+
+            _ = RunIntegrationTestsAsync();
+        }
+
+        private static bool IsIntegrationTestRequested()
+        {
+            foreach (string argument in OS.GetCmdlineUserArgs())
+            {
+                if (string.Equals(
+                    argument,
+                    "--session-integration-test",
+                    StringComparison.Ordinal
+                ))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private async Task RunIntegrationTestsAsync()
+        {
+            SceneTree sceneTree = GetTree();
+            int exitCode = 0;
+
+            try
+            {
+                // Wait until _Ready has finished before replacing the active scene.
+                await WaitForFrames(sceneTree, 1);
+
+                GameSessionHost sessionHost =
+                    sceneTree.Root.GetNode<GameSessionHost>("GameSessionHost");
+                GameSession originalSession = sessionHost.Session;
+                PlayerDataState originalPlayerData = originalSession.PlayerData;
+                ItemDatabase originalItemDatabase = originalSession.ItemDatabase;
+                WorldClock originalWorldClock = originalSession.WorldClock;
+
+                ChangeScene(sceneTree, PlayerMovementScenePath);
+                await WaitForFrames(sceneTree, 2);
+
+                AssertSame(
+                    sessionHost,
+                    sceneTree.Root.GetNode<GameSessionHost>("GameSessionHost"),
+                    "GameSessionHost after changing to PlayerMovementTest"
+                );
+                AssertSame(
+                    originalSession,
+                    sessionHost.Session,
+                    "GameSession after changing to PlayerMovementTest"
+                );
+                VerifySceneInjection(
+                    sceneTree,
+                    originalSession,
+                    originalPlayerData,
+                    originalItemDatabase,
+                    "PlayerMovementTest"
+                );
+
+                int dayBeforePause = originalWorldClock.DayIndex;
+                int minuteBeforePause = originalWorldClock.MinuteOfDay;
+                sceneTree.Paused = true;
+                await WaitForFrames(sceneTree, 2);
+                sceneTree.Paused = false;
+
+                if (originalWorldClock.DayIndex != dayBeforePause ||
+                    originalWorldClock.MinuteOfDay != minuteBeforePause)
+                {
+                    throw new InvalidOperationException(
+                        "WorldClock changed while SceneTree.Paused was true without an Advance call."
+                    );
+                }
+
+                ChangeScene(sceneTree, TerminalInteractionScenePath);
+                await WaitForFrames(sceneTree, 2);
+
+                AssertSame(
+                    sessionHost,
+                    sceneTree.Root.GetNode<GameSessionHost>("GameSessionHost"),
+                    "GameSessionHost after changing to TerminalInteractionTest"
+                );
+                AssertSame(
+                    originalSession,
+                    sessionHost.Session,
+                    "GameSession after changing to TerminalInteractionTest"
+                );
+                AssertSame(
+                    originalWorldClock,
+                    sessionHost.Session.WorldClock,
+                    "WorldClock after changing scenes"
+                );
+                VerifySceneInjection(
+                    sceneTree,
+                    originalSession,
+                    originalPlayerData,
+                    originalItemDatabase,
+                    "TerminalInteractionTest"
+                );
+
+                GD.Print("GameSession scene-change integration test passed.");
+            }
+            catch (Exception exception)
+            {
+                exitCode = 1;
+                GD.PushError($"GameSession scene-change integration test failed: {exception}");
+            }
+            finally
+            {
+                sceneTree.Paused = false;
+            }
+
+            sceneTree.Quit(exitCode);
+        }
+
+        private static void ChangeScene(SceneTree sceneTree, string scenePath)
+        {
+            Error changeResult = sceneTree.ChangeSceneToFile(scenePath);
+            if (changeResult != Error.Ok)
+            {
+                throw new InvalidOperationException(
+                    $"Could not change to scene '{scenePath}': {changeResult}."
+                );
+            }
+        }
+
+        private async Task WaitForFrames(SceneTree sceneTree, int frameCount)
+        {
+            for (int frame = 0; frame < frameCount; frame++)
+            {
+                await ToSignal(sceneTree, SceneTree.SignalName.ProcessFrame);
+            }
+        }
+
+        private static void VerifySceneInjection(
+            SceneTree sceneTree,
+            GameSession expectedSession,
+            PlayerDataState expectedPlayerData,
+            ItemDatabase expectedItemDatabase,
+            string sceneName
+        )
+        {
+            if (sceneTree.CurrentScene is not GameplaySceneRoot gameplaySceneRoot)
+            {
+                throw new InvalidOperationException(
+                    $"{sceneName} is not using GameplaySceneRoot."
+                );
+            }
+
+            AssertSame(
+                expectedSession,
+                gameplaySceneRoot.Session,
+                $"{sceneName} composition-root session"
+            );
+
+            PlayerInteractionController interactionController =
+                FindPlayerInteractionController(sceneTree.CurrentScene, sceneName);
+
+            AssertSame(
+                expectedPlayerData,
+                interactionController.ConfiguredPlayerData,
+                $"{sceneName} injected PlayerData"
+            );
+            AssertSame(
+                expectedItemDatabase,
+                interactionController.ConfiguredItemDatabase,
+                $"{sceneName} injected ItemDatabase"
+            );
+        }
+
+        private static PlayerInteractionController FindPlayerInteractionController(
+            Node sceneRoot,
+            string sceneName
+        )
+        {
+            string relativePath = sceneName == "PlayerMovementTest"
+                ? "Player/PlayerInteractionController"
+                : "YSort/Player/PlayerInteractionController";
+
+            return sceneRoot.GetNode<PlayerInteractionController>(relativePath);
+        }
+
+        private static void AssertSame<T>(T expected, T actual, string description)
+            where T : class
+        {
+            if (!ReferenceEquals(expected, actual))
+            {
+                throw new InvalidOperationException(
+                    $"{description} did not retain the original object reference."
+                );
+            }
+        }
+    }
+}

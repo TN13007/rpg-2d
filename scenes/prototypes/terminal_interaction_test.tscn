@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://ctwgm2488hiic" path="res://scenes/characters/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/world/interactables/terminal.tscn" id="2_terminal"]
 [ext_resource type="PackedScene" path="res://scenes/world/characters/npc.tscn" id="3_npc"]
+[ext_resource type="Script" path="res://scripts/bootstrap/GameplaySceneRoot.cs" id="4_gameplay_root"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_npc_test_wall"]
 size = Vector2(72, 12)
@@ -14,6 +15,8 @@ size = Vector2(660, 20)
 size = Vector2(20, 380)
 
 [node name="TerminalInteractionTest" type="Node2D" unique_id=1027196889]
+script = ExtResource("4_gameplay_root")
+PlayerInteractionControllerPath = NodePath("YSort/Player/PlayerInteractionController")
 
 [node name="Floor" type="Polygon2D" parent="." unique_id=144286589]
 color = Color(0.16, 0.22, 0.19, 1)

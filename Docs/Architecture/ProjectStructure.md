@@ -39,6 +39,8 @@ RPG-2D/
 │   └── world/
 ├── scripts/
 │   ├── bootstrap/
+│   ├── core/
+│   ├── testing/
 │   └── features/
 │       ├── combat/
 │       ├── exploration/
@@ -61,6 +63,10 @@ RPG-2D/
 
 `PlayerController` owns one `ControlLock` instance shared with the Player's interaction and feature controllers. Features acquire independent disposable tokens with centralized diagnostic labels (`LockOwners.Dialogue`, `LockOwners.Shop` and `LockOwners.Study`). The Player remains unable to move while any token is outstanding. Each owner releases only its own token and disposes it during `_ExitTree()` cleanup; a feature must not toggle `PlayerController` physics processing directly to acquire or release movement ownership. Outstanding owner tags are exposed for debug leak diagnostics.
 
+## Session and time ownership
+
+`GameSessionHost` is the persistent Godot autoload that creates one `GameSession` for the application lifetime. `GameSession` holds references to the shared `PlayerData`, `ItemDatabase` and `WorldClock`; it does not create, locate or coordinate services. Each gameplay scene with a Player uses `GameplaySceneRoot` to obtain the session once and inject only the required dependencies into `PlayerInteractionController`. Feature controllers do not look up autoloads or global services. `WorldClock` uses a one-based day index and integer minute-of-day; it advances only through explicit `Advance(int minutes)` calls and is independent of `SceneTree.Paused`.
+
 ## Responsibilities
 
 | Folder | Responsibility |
@@ -75,7 +81,9 @@ RPG-2D/
 | `assets/reference/` | Vendor readmes, previews and source reference images; not runtime content. |
 | `data/` | Authored game content grouped by domain; stable IDs are separate from player-facing labels. |
 | `scenes/` | Godot scenes grouped by player-facing feature or composition role. |
-| `scripts/bootstrap/` | Application entry point and top-level runtime composition. |
+| `scripts/bootstrap/` | Persistent `GameSessionHost` autoload and per-scene dependency composition. |
+| `scripts/core/` | Plain C# runtime context and deterministic time domain objects. |
+| `scripts/testing/` | Godot runtime integration harnesses used by automated verification. |
 | `scripts/features/` | Feature-owned gameplay and presentation code, grouped by domain. |
 | `scripts/features/exploration/` | Player movement, animation, player-side interaction orchestration and the Player-owned `ControlLock` contract. |
 | `scripts/features/interaction/` | Dialogue interactable configuration, dialogue UI and dialogue definitions/loading. |

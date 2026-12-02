@@ -16,6 +16,8 @@ config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
+GameSessionHost="*res://scripts/bootstrap/GameSessionHost.cs"
+GameSessionIntegrationTestRunner="*res://scripts/testing/GameSessionIntegrationTestRunner.cs"
 
 ControlLockIntegrationTestRunner="*res://scripts/testing/ControlLockIntegrationTestRunner.cs"
 

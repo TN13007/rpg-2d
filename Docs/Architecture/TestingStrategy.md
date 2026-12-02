@@ -78,6 +78,18 @@ The CI workflow runs `scripts/testing/ControlLockIntegrationTestRunner.cs` only 
 
 This automated scene test does not replace manual verification of Dialogue UI cancellation, DialogueController teardown, or the full Terminal/NPC/Shop journey. Record those separately in the PR.
 
+## GameSession scene-change integration test
+
+The CI workflow starts the configured project with the test-only user argument:
+
+```bash
+godot --headless --path . -- --session-integration-test
+```
+
+`GameSessionIntegrationTestRunner` is a persistent autoload that remains idle during normal game launches. It runs only when the explicit test argument is supplied. The runner changes directly between the Player movement scene and Terminal interaction scene using `SceneTree.ChangeSceneToFile()`. It verifies that the `GameSessionHost`, `GameSession`, `PlayerData`, `ItemDatabase` and `WorldClock` retain their object identities, and that each gameplay scene injects the same PlayerData and ItemDatabase into its Player interaction controller. It also confirms that pausing the SceneTree does not implicitly change the explicit WorldClock. The runner exits non-zero when an assertion fails.
+
+This verifies scene lifecycle and dependency wiring; it does not replace manual testing of the interaction UI or movement feel.
+
 ## Local and CI validation
 
 Run from the repository root:

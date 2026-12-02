@@ -68,6 +68,8 @@ jobs:
         run: godot --headless --path . --quit-after 3
       - name: Run ControlLock Godot integration tests
         run: timeout 30s godot --headless --path . -- --control-lock-integration-test
+      - name: Test GameSession scene-change integration
+        run: timeout 30s godot --headless --path . -- --session-integration-test
       - name: Run unified validation
         run: >-
           python Tools/Validate.py

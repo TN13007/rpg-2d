@@ -37,6 +37,7 @@ Validate one complete player journey before expanding the system set. Design dir
 - PR [#38 — RPG2D architecture audit](https://github.com/TN13007/rpg-2d/pull/38) is merged. The current architecture baseline and recommended implementation sequence are documented in [Architecture Audit](Docs/Architecture/ArchitectureAudit.md).
 - PR [#41 — mandatory post-merge documentation sync](https://github.com/TN13007/rpg-2d/pull/41) is merged. Every merge now requires a documentation synchronization pass before dependent implementation work continues.
 - PR [#32 — first reusable NPC interaction](https://github.com/TN13007/rpg-2d/pull/32) is merged into `main`; Issue #18 is closed. The Player now has a reusable front-facing NPC/Terminal interaction path.
+- PR [#54 — token-based ControlLock](https://github.com/TN13007/rpg-2d/pull/54) is merged into `main` at `ecb48fc`. Dialogue and Shop own independent movement-lock tokens; CI includes a real Player/Shop integration runner.
 
 ## Agent-owned delivery protocol
 
@@ -110,9 +111,9 @@ Do not request manual testing merely to repeat assertions already proven by reli
 
 ## Current handoff
 
-**Current delivery:** Issue [#48 — token-based ControlLock](https://github.com/TN13007/rpg-2d/issues/48) is being implemented on `feat/issue-48-token-control-lock`. The task replaces direct Player physics-processing toggles with independently owned disposable tokens. Dialogue and Shop each own a token so closing Shop cannot release Dialogue's movement lock. The next implementation task after #48 is [#46 — GameSession composition root and deterministic WorldClock](https://github.com/TN13007/rpg-2d/issues/46).
+**Current delivery:** Issue [#46 — GameSession composition root and deterministic WorldClock](https://github.com/TN13007/rpg-2d/issues/46) is implemented on [PR #55](https://github.com/TN13007/rpg-2d/pull/55). The branch includes merged PR #54's token-based ControlLock and preserves both Godot integration runners. Exact-head CI passed on `efb5bfaa89e080ed7233618e983d2aec53b951d5` (push run #486 and PR run #487). The owner has completed the normal-launch, Player movement, Terminal/NPC and Shop Buy/Sell regression playtest and confirmed it works. PR #55 is ready for merge.
 
-**Next action:** complete ControlLock unit tests, Player/Dialogue/Shop integration, Godot build and unified validation; open a PR and verify CI on its exact head commit. Owner review and merge remain the repository owner's responsibility.
+**Next action:** owner reviews and merges PR #55. After #46 is merged, verify the resulting `main` and synchronize canonical documentation before starting [Issue #47 — session-scoped ShopState](https://github.com/TN13007/rpg-2d/issues/47).
 
 ## Learning evidence
 
