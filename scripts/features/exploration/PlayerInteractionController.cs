@@ -27,6 +27,7 @@ namespace RPG2D.Features.Exploration
         private IReadOnlyList<DialogueChoiceDefinition> _choiceOptions =
             Array.Empty<DialogueChoiceDefinition>();
 
+        private IDisposable? _dialogueControlLock;
         private int _selectedChoiceIndex;
         private bool _isInteractionOpen;
 
@@ -52,8 +53,14 @@ namespace RPG2D.Features.Exploration
 
             _shopController = new ShopController();
             AddChild(_shopController);
-            _shopController.Configure(_playerData, itemDatabase);
+            _shopController.Configure(_playerData, itemDatabase, _playerController.ControlLock);
             _shopController.LeaveRequested += ReturnToDialogueMenu;
+        }
+
+        public override void _ExitTree()
+        {
+            _dialogueControlLock?.Dispose();
+            _dialogueControlLock = null;
         }
 
         public override void _Process(double delta)
@@ -339,10 +346,13 @@ namespace RPG2D.Features.Exploration
                 return;
             }
 
+            _dialogueControlLock = _playerController.ControlLock.Acquire(
+                LockOwners.Dialogue,
+                $"Dialogue: {_currentInteractable.Name}"
+            );
             _isInteractionOpen = true;
             ShowDialogue(dialogue);
             _interactionUi.SetPromptVisible(false);
-            _playerController.SetPhysicsProcess(false);
         }
 
         private void OpenShop(ShopMode mode)
@@ -407,7 +417,8 @@ namespace RPG2D.Features.Exploration
             _choiceOptions = Array.Empty<DialogueChoiceDefinition>();
             _shopController.Close();
             _interactionUi.HideInteraction();
-            _playerController.SetPhysicsProcess(true);
+            _dialogueControlLock?.Dispose();
+            _dialogueControlLock = null;
             _interactionUi.SetPromptVisible(_currentInteractable != null);
         }
     }
