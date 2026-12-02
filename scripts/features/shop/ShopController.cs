@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using RPG2D.Features.Exploration;
 using RPG2D.Features.PlayerData;
 using PlayerDataState = RPG2D.Features.PlayerData.PlayerData;
 
@@ -11,6 +12,8 @@ namespace RPG2D.Features.Shop
 
         private PlayerDataState? _playerData;
         private ItemDatabase? _itemDatabase;
+        private ControlLock? _controlLock;
+        private IDisposable? _shopControlLock;
         private ShopInteractionUI _shopUi = null!;
         private ShopData? _shopData;
 
@@ -26,15 +29,29 @@ namespace RPG2D.Features.Shop
             _shopUi.CurrencyDecreaseRequested += () => AdjustCurrency(false);
         }
 
-        public void Configure(PlayerDataState playerData, ItemDatabase itemDatabase)
+        public override void _ExitTree()
+        {
+            Close();
+        }
+
+        public void Configure(
+            PlayerDataState playerData,
+            ItemDatabase itemDatabase,
+            ControlLock controlLock)
         {
             _playerData = playerData;
             _itemDatabase = itemDatabase;
+            _controlLock = controlLock;
         }
 
         public bool Open(ShopMode mode)
         {
-            if (_playerData == null || _itemDatabase == null)
+            if (IsOpen)
+            {
+                return true;
+            }
+
+            if (_playerData == null || _itemDatabase == null || _controlLock == null)
             {
                 GD.PushError("ShopController must be configured before opening.");
                 return false;
@@ -48,6 +65,10 @@ namespace RPG2D.Features.Shop
             }
 
             _shopData = new ShopData(shop, _playerData, _itemDatabase, mode);
+            _shopControlLock = _controlLock.Acquire(
+                LockOwners.Shop,
+                "Shop interaction is open"
+            );
             RefreshUI();
             return true;
         }
@@ -55,7 +76,9 @@ namespace RPG2D.Features.Shop
         public void Close()
         {
             _shopData = null;
-            _shopUi.HideShop();
+            _shopUi?.HideShop();
+            _shopControlLock?.Dispose();
+            _shopControlLock = null;
         }
 
         public void HandleInput()
