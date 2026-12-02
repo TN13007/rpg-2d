@@ -66,6 +66,23 @@ namespace RPG2D.Tests
             secondToken.Dispose();
         }
 
+        [Fact]
+        public void Acquire_WhenSameOwnerAcquiresTwoLocks_DisposingOneKeepsTheOtherActive()
+        {
+            ControlLock controlLock = new();
+            IDisposable firstToken = controlLock.Acquire(LockOwners.Dialogue);
+            IDisposable secondToken = controlLock.Acquire(LockOwners.Dialogue);
+
+            firstToken.Dispose();
+
+            Assert.True(controlLock.IsLocked);
+            Assert.Equal(new[] { LockOwners.Dialogue }, controlLock.GetOutstandingOwnerTags());
+
+            secondToken.Dispose();
+
+            Assert.False(controlLock.IsLocked);
+        }
+
         [Theory]
         [InlineData("")]
         [InlineData(" ")]
