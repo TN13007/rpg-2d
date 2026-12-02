@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using RPG2D.Bootstrap;
 using RPG2D.Features.Exploration;
 using RPG2D.Features.Shop;
 
@@ -51,6 +52,14 @@ namespace RPG2D.Testing
             _testPlayer = player;
             GetTree().Root.AddChild(player);
             await WaitPhysicsFrames(2);
+
+            GameSessionHost sessionHost = GetNode<GameSessionHost>("/root/GameSessionHost");
+            PlayerInteractionController interactionController =
+                player.GetNode<PlayerInteractionController>("PlayerInteractionController");
+            interactionController.Configure(
+                sessionHost.Session.PlayerData,
+                sessionHost.Session.ItemDatabase
+            );
 
             Vector2 initialPosition = player.GlobalPosition;
             Input.ActionPress("move_right");
