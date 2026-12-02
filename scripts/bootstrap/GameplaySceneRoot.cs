@@ -32,7 +32,7 @@ namespace RPG2D.Bootstrap
             PlayerInteractionController interactionController =
                 GetNode<PlayerInteractionController>(PlayerInteractionControllerPath);
 
-            interactionController.Configure(Session.PlayerData, Session.ItemDatabase);
+            interactionController.Configure(Session.PlayerData, Session.ItemDatabase, Session.ShopState);
         }
     }
 }
