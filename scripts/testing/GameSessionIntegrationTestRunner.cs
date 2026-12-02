@@ -4,6 +4,7 @@ using Godot;
 using RPG2D.Bootstrap;
 using RPG2D.Core;
 using RPG2D.Features.Exploration;
+using RPG2D.Features.Shop;
 using RPG2D.Features.PlayerData;
 using PlayerDataState = RPG2D.Features.PlayerData.PlayerData;
 
@@ -66,6 +67,16 @@ namespace RPG2D.Testing
                 ItemDatabase originalItemDatabase = originalSession.ItemDatabase;
                 WorldClock originalWorldClock = originalSession.WorldClock;
                 ShopState originalShopState = originalSession.ShopState;
+                ShopDefinition integrationShop = ShopDatabase.FromJson("""
+                    {
+                      "id": "integration_shop",
+                      "name": "Integration Shop",
+                      "items": [{ "itemId": "item_a", "price": 10, "stock": 5 }],
+                      "buybackPrices": []
+                    }
+                    """);
+                originalShopState.GetOrInitializeStock(integrationShop);
+                originalShopState.DecrementStock(integrationShop, "item_a", 2);
 
                 ChangeScene(sceneTree, PlayerMovementScenePath);
                 await WaitForFrames(sceneTree, 2);
@@ -125,6 +136,12 @@ namespace RPG2D.Testing
                     sessionHost.Session.ShopState,
                     "ShopState after changing scenes"
                 );
+                if (originalShopState.GetStock(integrationShop, "item_a") != 3)
+                {
+                    throw new InvalidOperationException(
+                        "Shop stock did not retain its remaining quantity after changing scenes."
+                    );
+                }
                 VerifySceneInjection(
                     sceneTree,
                     originalSession,
