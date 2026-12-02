@@ -111,6 +111,10 @@ For changes to forward-facing interaction detection, use `scenes/prototypes/term
 
 A successful scene import or C# build does not prove these spatial collision behaviors; record manual results separately from CI.
 
+## ShopState stock and transaction tests
+
+The Shop unit tests verify that runtime stock is initialized from authored defaults once per stable ShopId, retained across ShopData/ShopController reopen, and isolated between different shop IDs. Definition reconciliation preserves existing quantities, initializes newly authored item IDs, removes stale item IDs, clamps stock when an authored maximum decreases, and reports removed shop/item IDs through diagnostics. Purchase tests verify that stock decreases exactly once only after PlayerData accepts the purchase; failed payments or inventory updates leave both player data and runtime stock unchanged. Authored ShopDefinition stock is never modified.
+
 ## Test quality
 - Tests must be deterministic and independent of wall-clock time, network and machine-specific paths unless explicitly testing that dependency.
 - Avoid arbitrary sleeps; use controlled inputs or synchronization.
