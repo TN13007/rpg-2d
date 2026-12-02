@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://scripts/bootstrap/GameplaySceneRoot.cs" id="2_gameplay_root"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal_wall"]
 size = Vector2(660, 20)
@@ -9,6 +10,8 @@ size = Vector2(660, 20)
 size = Vector2(20, 380)
 
 [node name="PlayerMovementTest" type="Node2D"]
+script = ExtResource("2_gameplay_root")
+PlayerInteractionControllerPath = NodePath("Player/PlayerInteractionController")
 
 [node name="Floor" type="Polygon2D" parent="."]
 polygon = PackedVector2Array(-320, -180, 320, -180, 320, 180, -320, 180)
