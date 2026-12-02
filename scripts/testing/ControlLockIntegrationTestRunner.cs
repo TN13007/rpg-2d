@@ -11,6 +11,7 @@ namespace RPG2D.Testing
     {
         private const string TestArgument = "--control-lock-integration-test";
         private const string PlayerScenePath = "res://scenes/characters/player.tscn";
+        private PlayerController? _testPlayer;
 
         public override async void _Ready()
         {
@@ -27,6 +28,13 @@ namespace RPG2D.Testing
             }
             catch (Exception exception)
             {
+                Input.ActionRelease("move_right");
+                if (_testPlayer != null && GodotObject.IsInstanceValid(_testPlayer))
+                {
+                    _testPlayer.QueueFree();
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                }
+
                 GD.PushError($"ControlLock Godot integration tests failed: {exception}");
                 GetTree().Quit(1);
             }
@@ -34,10 +42,13 @@ namespace RPG2D.Testing
 
         private async Task RunIntegrationTests()
         {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+
             PackedScene playerScene = GD.Load<PackedScene>(PlayerScenePath)
                 ?? throw new InvalidOperationException($"Could not load '{PlayerScenePath}'.");
 
             PlayerController player = playerScene.Instantiate<PlayerController>();
+            _testPlayer = player;
             GetTree().Root.AddChild(player);
             await WaitPhysicsFrames(2);
 
@@ -115,6 +126,7 @@ namespace RPG2D.Testing
             player.QueueFree();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            _testPlayer = null;
         }
 
         private async Task WaitPhysicsFrames(int count)
