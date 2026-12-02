@@ -113,7 +113,7 @@ A successful scene import or C# build does not prove these spatial collision beh
 
 ## ShopState stock and transaction tests
 
-The Shop unit tests verify that runtime stock is initialized from authored defaults once per stable ShopId, retained across ShopData/ShopController reopen, and isolated between different shop IDs. Definition reconciliation preserves existing quantities, initializes newly authored item IDs, removes stale item IDs, clamps stock when an authored maximum decreases, and reports removed shop/item IDs through diagnostics. Purchase tests verify that stock decreases exactly once only after PlayerData accepts the purchase; failed payments or inventory updates leave both player data and runtime stock unchanged. Authored ShopDefinition stock is never modified.
+The Shop unit tests verify that runtime stock is initialized from authored defaults once per stable ShopId, retained across ShopData/ShopController reopen, and isolated between different shop IDs. Definition reconciliation preserves existing quantities, initializes newly authored item IDs, removes stale item IDs, clamps stock when an authored maximum decreases, and reports removed shop/item IDs through diagnostics. Reconciliation validates the complete incoming catalog before mutating current state, and a ShopId removed by full-catalog reconciliation cannot be reopened through a stale definition unless that ID is explicitly reintroduced by a later full catalog. Purchase tests cover zero stock, insufficient currency, missing item definitions and inventory rejection; every failed purchase leaves PlayerData and runtime stock unchanged. Successful purchases decrement stock exactly once after PlayerData accepts the transaction. Tests also cover case-insensitive stable IDs and ensure authored ShopDefinition stock is never modified.
 
 ## Test quality
 - Tests must be deterministic and independent of wall-clock time, network and machine-specific paths unless explicitly testing that dependency.
@@ -123,3 +123,7 @@ The Shop unit tests verify that runtime stock is initialized from authored defau
 - Keep test data small and representative.
 - Update tests when behavior contracts change; do not weaken assertions just to make CI green.
 - If a behavior cannot be automated reliably, state why and provide a reproducible manual procedure in the PR.
+
+## Prototype test-scene navigation
+
+Both prototype gameplay scenes provide a reciprocal Terminal route so the player can move between the focused movement test and the interaction test without restarting the project. The PlayerMovementTest scene contains a Terminal whose dialogue offers the TerminalInteractionTest scene; the Terminal in TerminalInteractionTest offers the return route to PlayerMovementTest. Dialogue choices use the validated changeScene action with a project-local res:// scene path. The GameSession integration runner validates that both dialogue routes are loaded and point to the expected scenes. This checks authored route configuration, not physical interaction or UI usability; manually approach each Terminal, press E, select the route and verify that the destination scene loads.

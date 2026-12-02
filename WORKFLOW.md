@@ -112,9 +112,9 @@ Do not request manual testing merely to repeat assertions already proven by reli
 
 ## Current handoff
 
-**Current delivery:** Issue [#47 — session-scoped ShopState](https://github.com/TN13007/rpg-2d/issues/47) is implemented on [draft PR #56](https://github.com/TN13007/rpg-2d/pull/56), based on merged PR #55 commit `a615955`. PR #55 owner playtest passed; its merge is present on `main`, Issue #46 is closed, and the architecture documents were verified. PR #56 adds session-owned runtime stock, definition reconciliation, and purchase coordination through ShopData. Push CI #514 and PR CI #515 passed on head `491ab366ecc12056914dd0b25f6c2ad580391dd3` (95/95 .NET tests, 24/24 tooling tests, Godot build and both integration runners).
+**Current delivery:** Issue [#47 — session-scoped ShopState](https://github.com/TN13007/rpg-2d/issues/47) remains implemented on [draft PR #56](https://github.com/TN13007/rpg-2d/pull/56), based on merged PR #55 commit `a615955`. This revision expands ShopState edge-case coverage, prevents removed ShopIds from being resurrected by stale definitions, and adds reciprocal Terminal navigation between the PlayerMovementTest and TerminalInteractionTest prototype scenes. The scene-navigation routes are authored through validated dialogue changeScene choices; the integration runner checks both route definitions. Automated validation and exact-head CI are pending for the new revision.
 
-**Next action:** owner playtests the Shop buy/reopen/scene-change journey on PR #56. After the owner confirms it, mark the PR ready for review; owner retains merge authority.
+**Next action:** complete full validation and exact-head CI for the expanded PR #56. After all automated checks pass, owner manually verifies the reciprocal Terminal interaction and Shop stock journey; owner retains merge authority.
 
 ## Learning evidence
 

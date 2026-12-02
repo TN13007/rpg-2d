@@ -4,6 +4,7 @@ using Godot;
 using RPG2D.Bootstrap;
 using RPG2D.Core;
 using RPG2D.Features.Exploration;
+using RPG2D.Features.Interaction.Data;
 using RPG2D.Features.Shop;
 using RPG2D.Features.PlayerData;
 using PlayerDataState = RPG2D.Features.PlayerData.PlayerData;
@@ -67,6 +68,18 @@ namespace RPG2D.Testing
                 ItemDatabase originalItemDatabase = originalSession.ItemDatabase;
                 WorldClock originalWorldClock = originalSession.WorldClock;
                 ShopState originalShopState = originalSession.ShopState;
+                DialogueDatabase dialogueDatabase = DialogueDatabase.Load();
+                VerifySceneTransitionDialogue(
+                    dialogueDatabase,
+                    "player_movement_terminal",
+                    TerminalInteractionScenePath
+                );
+                VerifySceneTransitionDialogue(
+                    dialogueDatabase,
+                    "terminal_intro",
+                    PlayerMovementScenePath
+                );
+
                 ShopDefinition integrationShop = ShopDatabase.FromJson("""
                     {
                       "id": "integration_shop",
@@ -163,6 +176,41 @@ namespace RPG2D.Testing
             }
 
             sceneTree.Quit(exitCode);
+        }
+
+        private static void VerifySceneTransitionDialogue(
+            DialogueDatabase dialogueDatabase,
+            string dialogueId,
+            string expectedScenePath
+        )
+        {
+            if (!dialogueDatabase.TryGetDialogue(dialogueId, out DialogueDefinition dialogue))
+            {
+                throw new InvalidOperationException(
+                    $"Dialogue '{dialogueId}' was not loaded."
+                );
+            }
+
+            foreach (DialogueChoiceDefinition choice in dialogue.Choices)
+            {
+                if (string.Equals(
+                        choice.Action,
+                        "changeScene",
+                        StringComparison.OrdinalIgnoreCase
+                    ) &&
+                    string.Equals(
+                        choice.ScenePath,
+                        expectedScenePath,
+                        StringComparison.OrdinalIgnoreCase
+                    ))
+                {
+                    return;
+                }
+            }
+
+            throw new InvalidOperationException(
+                $"Dialogue '{dialogueId}' does not provide a changeScene choice to '{expectedScenePath}'."
+            );
         }
 
         private static void ChangeScene(SceneTree sceneTree, string scenePath)
