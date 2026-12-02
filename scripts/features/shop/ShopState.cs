@@ -15,6 +15,8 @@ namespace RPG2D.Features.Shop
             new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _removedShopIds =
             new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, HashSet<string>> _removedItemIdsByShop =
+            new(StringComparer.OrdinalIgnoreCase);
 
         public event Action<string>? WarningRaised;
 
@@ -41,16 +43,23 @@ namespace RPG2D.Features.Shop
                 currentItemIds.Add(item.ItemId);
             }
 
+            HashSet<string> removedItemIds = GetOrCreateRemovedItemIds(definition.Id);
             foreach (string staleItemId in stockByItem.Keys
                 .Where(itemId => !currentItemIds.Contains(itemId))
                 .ToArray())
             {
                 stockByItem.Remove(staleItemId);
+                removedItemIds.Add(staleItemId);
                 Warn($"Ignoring stale stock for removed item '{staleItemId}' in shop '{definition.Id}'.");
             }
 
             foreach (ShopItemDefinition item in definition.Items)
             {
+                if (removedItemIds.Contains(item.ItemId))
+                {
+                    continue;
+                }
+
                 if (!stockByItem.TryGetValue(item.ItemId, out int currentStock))
                 {
                     stockByItem.Add(item.ItemId, item.Stock);
@@ -158,9 +167,24 @@ namespace RPG2D.Features.Shop
                 }
             }
 
-            foreach (string currentShopId in currentShopIds)
+            foreach (ShopDefinition definition in currentDefinitions)
             {
-                _removedShopIds.Remove(currentShopId);
+                _removedShopIds.Remove(definition.Id);
+                if (_removedItemIdsByShop.TryGetValue(
+                    definition.Id,
+                    out HashSet<string>? removedItemIds
+                ))
+                {
+                    foreach (ShopItemDefinition item in definition.Items)
+                    {
+                        removedItemIds.Remove(item.ItemId);
+                    }
+
+                    if (removedItemIds.Count == 0)
+                    {
+                        _removedItemIdsByShop.Remove(definition.Id);
+                    }
+                }
             }
 
             foreach (string staleShopId in _stockByShop.Keys
@@ -181,6 +205,20 @@ namespace RPG2D.Features.Shop
         public bool ContainsShop(string shopId)
         {
             return !string.IsNullOrWhiteSpace(shopId) && _stockByShop.ContainsKey(shopId);
+        }
+
+        private HashSet<string> GetOrCreateRemovedItemIds(string shopId)
+        {
+            if (!_removedItemIdsByShop.TryGetValue(
+                shopId,
+                out HashSet<string>? removedItemIds
+            ))
+            {
+                removedItemIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                _removedItemIdsByShop.Add(shopId, removedItemIds);
+            }
+
+            return removedItemIds;
         }
 
         private static void ValidateDefinition(ShopDefinition definition)

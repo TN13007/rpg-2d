@@ -245,11 +245,13 @@ namespace RPG2D.Tests
         }
 
         [Fact]
-        public void ShopState_WhenDefinitionRemovesItem_IgnoresStaleStockAndWarns()
+        public void ShopState_WhenDefinitionRemovesItem_ExistingShopDataCannotPurchaseIt()
         {
+            ItemDatabase itemDatabase = CreateItemDatabase();
+            PlayerData playerData = new(500);
             ShopState shopState = new();
             ShopDefinition original = CreateShop();
-            shopState.GetOrInitializeStock(original);
+            ShopData existingShopData = new(original, playerData, itemDatabase, shopState);
             List<string> warnings = new();
             shopState.WarningRaised += warnings.Add;
             ShopDefinition updated = ShopDatabase.FromJson("""
@@ -265,6 +267,46 @@ namespace RPG2D.Tests
 
             Assert.Empty(stock);
             Assert.Contains(warnings, warning => warning.Contains("removed item 'item_a'"));
+            Assert.Empty(shopState.GetOrInitializeStock(original));
+            Assert.Equal(0, shopState.GetStock(original, "item_a"));
+
+            existingShopData.ConfirmSelection();
+
+            Assert.Equal(500, playerData.Currency);
+            Assert.Equal(0, playerData.GetItemQuantity("item_a"));
+            Assert.Equal(ShopFeedbackKind.Error, existingShopData.Feedback.Kind);
+        }
+
+        [Fact]
+        public void ShopState_WhenRemovedItemIsReintroducedByFullCatalog_InitializesNewDefault()
+        {
+            ShopState shopState = new();
+            ShopDefinition original = CreateShop();
+            shopState.GetOrInitializeStock(original);
+            shopState.DecrementStock(original, "item_a", 2);
+            ShopDefinition withoutItem = ShopDatabase.FromJson("""
+                {
+                  "id": "test_shop",
+                  "name": "Cửa hàng thử nghiệm",
+                  "items": [],
+                  "buybackPrices": []
+                }
+                """);
+            shopState.GetOrInitializeStock(withoutItem);
+
+            ShopDefinition reintroduced = ShopDatabase.FromJson("""
+                {
+                  "id": "test_shop",
+                  "name": "Cửa hàng thử nghiệm",
+                  "items": [
+                    { "itemId": "item_a", "price": 100, "stock": 8 }
+                  ],
+                  "buybackPrices": []
+                }
+                """);
+            shopState.ReconcileDefinitions(new[] { reintroduced });
+
+            Assert.Equal(8, shopState.GetStock(reintroduced, "item_a"));
         }
 
         [Fact]
