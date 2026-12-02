@@ -110,9 +110,9 @@ Do not request manual testing merely to repeat assertions already proven by reli
 
 ## Current handoff
 
-**Current delivery:** Issue [#18 — first reusable NPC interaction](https://github.com/TN13007/rpg-2d/issues/18) is proposed in Draft [PR #32](https://github.com/TN13007/rpg-2d/pull/32) on `feat/issue-18-first-npc`. The branch is synchronized with the latest `main`, including PR #44. Automated CI passed on the prior PR head; the synchronized head must pass CI again before handoff. The NPC occlusion and dialogue/Shop regression playtests remain owner validation.
+**Current delivery:** Issue [#18 — first reusable NPC interaction](https://github.com/TN13007/rpg-2d/issues/18) is proposed in Draft [PR #32](https://github.com/TN13007/rpg-2d/pull/32) on `feat/issue-18-first-npc`. The branch is synchronized with `main`, including PR #44. GitHub Actions run [#438](https://github.com/TN13007/rpg-2d/actions/runs/46915713153) passed on implementation commit `8f7c93a8cfed53d1d0b4c5e307c4ede480b8c4e2`. The remaining owner gate is the in-engine NPC occlusion and interaction regression playtest; headless CI does not verify those player-facing physics interactions.
 
-**Next action:** complete the front-facing NPC/Terminal interaction verification, including wall occlusion and regression checks for dialogue and Shop. Once PR #32 is reviewed and merged, proceed to [Issue #33 — attend a scheduled class from the player's assigned seat](https://github.com/TN13007/rpg-2d/issues/33). The repository owner retains merge authority.
+**Next action:** owner playtest the front-facing NPC/Terminal interaction, including wall occlusion, direction filtering, NPC dialogue close behavior, Terminal cancellation, and Shop Buy/Sell regression. Once the playtest passes, mark PR #32 ready for review and merge only with repository-owner approval. Then proceed to [Issue #33 — attend a scheduled class from the player's assigned seat](https://github.com/TN13007/rpg-2d/issues/33).
 
 ## Learning evidence
 
