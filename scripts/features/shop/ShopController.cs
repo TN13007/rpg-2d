@@ -48,6 +48,11 @@ namespace RPG2D.Features.Shop
                 return false;
             }
 
+            if (_shopLockToken != null)
+            {
+                return false;
+            }
+
             ShopDefinition? shop = ShopDatabase.LoadDefaultShop();
             if (shop == null || (shop.Items.Count == 0 && _playerData.Inventory.Count == 0))
             {
