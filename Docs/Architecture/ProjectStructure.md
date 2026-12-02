@@ -65,7 +65,7 @@ RPG-2D/
 
 ## Session and time ownership
 
-`GameSessionHost` is the persistent Godot autoload that creates one `GameSession` for the application lifetime. `GameSession` holds references to the shared `PlayerData`, `ItemDatabase` and `WorldClock`; it does not create, locate or coordinate services. Each gameplay scene with a Player uses `GameplaySceneRoot` to obtain the session once and inject only the required dependencies into `PlayerInteractionController`. Feature controllers do not look up autoloads or global services. `WorldClock` uses a one-based day index and integer minute-of-day; it advances only through explicit `Advance(int minutes)` calls and is independent of `SceneTree.Paused`.
+`GameSessionHost` is the persistent Godot autoload that creates one `GameSession` for the application lifetime. `GameSession` holds references to the shared `PlayerData`, `ItemDatabase`, `WorldClock` and session-scoped `ShopState`; it does not create, locate or coordinate services. Each gameplay scene with a Player uses `GameplaySceneRoot` to obtain the session once and inject only the required dependencies into `PlayerInteractionController`. Feature controllers do not look up autoloads or global services. `WorldClock` uses a one-based day index and integer minute-of-day; it advances only through explicit `Advance(int minutes)` calls and is independent of `SceneTree.Paused`.
 
 ## Responsibilities
 
@@ -85,6 +85,7 @@ RPG-2D/
 | `scripts/core/` | Plain C# runtime context and deterministic time domain objects. |
 | `scripts/testing/` | Godot runtime integration harnesses used by automated verification. |
 | `scripts/features/` | Feature-owned gameplay and presentation code, grouped by domain. |
+| `scripts/features/shop/` | Shop definitions, transaction coordination, UI and session-stock rules. `ShopState` owns mutable stock; authored `ShopDefinition` values remain defaults. |
 | `scripts/features/exploration/` | Player movement, animation, player-side interaction orchestration and the Player-owned `ControlLock` contract. |
 | `scripts/features/interaction/` | Dialogue interactable configuration, dialogue UI and dialogue definitions/loading. |
 | `scripts/features/playerdata/` | Typed item definitions, Inventory/currency state and player-data loading. |
