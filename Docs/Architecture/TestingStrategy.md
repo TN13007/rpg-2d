@@ -46,6 +46,18 @@ The checker follows the Godot 4 text-scene section order: scene descriptor, exte
 
 The checker also enforces PascalCase for authored node names in `[node]` sections. It does not inspect runtime-generated nodes. This is intentionally a structural pre-check, not a second implementation of Godot's text-resource parser. It cannot prove every property value, resource type, script contract or runtime behavior is valid. Godot itself remains authoritative: CI still runs the headless editor import, C# build and configured main-scene smoke test after this checker.
 
+## GameSession scene-change integration test
+
+The CI workflow runs a Godot headless integration scene:
+
+```bash
+godot --headless --path . res://scenes/prototypes/game_session_integration_test.tscn
+```
+
+The runner starts with the persistent `GameSessionHost`, changes directly to the Player movement scene and then to the Terminal interaction scene using `SceneTree.ChangeSceneToFile()`. It verifies that the autoload, `GameSession`, `PlayerData`, `ItemDatabase` and `WorldClock` retain their object identities, and that both gameplay scene roots inject the shared PlayerData and ItemDatabase into their Player interaction controller. It also confirms that pausing the SceneTree does not change the explicit WorldClock. The runner exits non-zero when an assertion fails.
+
+This verifies scene lifecycle and dependency wiring; it does not replace manual testing of the interaction UI or movement feel.
+
 ## Godot Input Action naming validator
 
 When `project.godot` is included in a change, `Tools/CheckProjectNaming.py` reads its `[input]` section and checks that each Input Action identifier uses snake_case. The validator stops at the next section header and ignores settings outside `[input]`. Regression tests cover valid names, invalid names and section boundaries. The check does not rename actions or rewrite the project file; a failing change must update the action name and all code references deliberately.

@@ -2,7 +2,7 @@
 
 **Repository:** [TN13007/rpg-2d](https://github.com/TN13007/rpg-2d)  
 **Engine:** Godot 4.7.2 .NET / C#  
-**Last reviewed:** 2026-11-30
+**Last reviewed:** 2026-12-03
 
 This is the single changing project-status and handoff tracker. Do not create separate session logs, status trackers, decision logs or learning trackers. Latest `main` is the implemented baseline; open or unmerged PRs are proposals.
 
@@ -36,7 +36,7 @@ Validate one complete player journey before expanding the system set. Design dir
 - PR [#30 — Shop UI redesign](https://github.com/TN13007/rpg-2d/pull/30) and PR [#31 — dialogue-driven Shop modes](https://github.com/TN13007/rpg-2d/pull/31) are merged. Shop Buy/Sell mode selection now belongs to the shared Dialogue graph.
 - PR [#38 — RPG2D architecture audit](https://github.com/TN13007/rpg-2d/pull/38) is merged. The current architecture baseline and recommended implementation sequence are documented in [Architecture Audit](Docs/Architecture/ArchitectureAudit.md).
 - PR [#41 — mandatory post-merge documentation sync](https://github.com/TN13007/rpg-2d/pull/41) is merged. Every merge now requires a documentation synchronization pass before dependent implementation work continues.
-- Draft PR [#32 — first reusable NPC interaction](https://github.com/TN13007/rpg-2d/pull/32) proposes a reusable front-facing interaction contract for NPCs and Terminals; it is not part of `main` until reviewed and merged.
+- PR [#32 — first reusable NPC interaction](https://github.com/TN13007/rpg-2d/pull/32) is merged into `main`; Issue #18 is closed. The Player now has a reusable front-facing NPC/Terminal interaction path.
 
 ## Agent-owned delivery protocol
 
@@ -110,9 +110,9 @@ Do not request manual testing merely to repeat assertions already proven by reli
 
 ## Current handoff
 
-**Current delivery:** Issue [#18 — first reusable NPC interaction](https://github.com/TN13007/rpg-2d/issues/18) is proposed in Draft [PR #32](https://github.com/TN13007/rpg-2d/pull/32) on `feat/issue-18-first-npc`. The branch is synchronized with `main`, including PR #44. GitHub Actions run [#438](https://github.com/TN13007/rpg-2d/actions/runs/46915713153) passed on implementation commit `8f7c93a8cfed53d1d0b4c5e307c4ede480b8c4e2`. The remaining owner gate is the in-engine NPC occlusion and interaction regression playtest; headless CI does not verify those player-facing physics interactions.
+**Current delivery:** Issue [#46 — GameSession composition root and deterministic WorldClock](https://github.com/TN13007/rpg-2d/issues/46) is being implemented on `feat/issue-46-game-session-world-clock`. The work is independent of [PR #54 — token-based ControlLock](https://github.com/TN13007/rpg-2d/pull/54), which has passed CI on its exact head and is awaiting owner playtest before merge. Do not assume either unmerged PR is part of `main`.
 
-**Next action:** owner playtest the front-facing NPC/Terminal interaction, including wall occlusion, direction filtering, NPC dialogue close behavior, Terminal cancellation, and Shop Buy/Sell regression. Once the playtest passes, mark PR #32 ready for review and merge only with repository-owner approval. Then proceed to [Issue #33 — attend a scheduled class from the player's assigned seat](https://github.com/TN13007/rpg-2d/issues/33).
+**Next action:** complete the GameSession host, scene-root dependency injection, deterministic WorldClock and the direct scene-change integration test. Open a separate PR and pass all CI checks on its exact head. The owner can then playtest and merge each prepared PR independently; do not merge on the owner's behalf.
 
 ## Learning evidence
 

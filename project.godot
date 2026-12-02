@@ -15,6 +15,10 @@ run/main_scene="res://scenes/prototypes/terminal_interaction_test.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+GameSessionHost="*res://scripts/bootstrap/GameSessionHost.cs"
+
 [display]
 
 window/stretch/mode="canvas_items"

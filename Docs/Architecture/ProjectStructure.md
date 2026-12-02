@@ -39,6 +39,8 @@ RPG-2D/
 │   └── world/
 ├── scripts/
 │   ├── bootstrap/
+│   ├── core/
+│   ├── testing/
 │   └── features/
 │       ├── combat/
 │       ├── exploration/
@@ -71,7 +73,9 @@ RPG-2D/
 | `assets/reference/` | Vendor readmes, previews and source reference images; not runtime content. |
 | `data/` | Authored game content grouped by domain; stable IDs are separate from player-facing labels. |
 | `scenes/` | Godot scenes grouped by player-facing feature or composition role. |
-| `scripts/bootstrap/` | Application entry point and top-level runtime composition. |
+| `scripts/bootstrap/` | Persistent `GameSessionHost` autoload and per-scene dependency composition. |
+| `scripts/core/` | Plain C# runtime context and deterministic time domain objects. |
+| `scripts/testing/` | Godot runtime integration harnesses used by automated verification. |
 | `scripts/features/` | Feature-owned gameplay and presentation code, grouped by domain. |
 | `scripts/features/exploration/` | Player movement, animation and player-side interaction orchestration. |
 | `scripts/features/interaction/` | Dialogue interactable configuration, dialogue UI and dialogue definitions/loading. |
@@ -82,6 +86,8 @@ RPG-2D/
 | `Tools/Tests/` | Python unit tests for repository tooling. |
 | `Docs/Design/` | Intended player experience and accepted gameplay rules. |
 | `Docs/Architecture/` | Current code ownership, boundaries and runtime/data flows. |
+
+`GameSessionHost` is the persistent Godot autoload that creates one `GameSession` for the application lifetime. `GameSession` holds references to the shared `PlayerData`, `ItemDatabase` and `WorldClock`; it does not create, locate or coordinate services. Each gameplay scene with a Player uses `GameplaySceneRoot` to obtain the session once and inject only the required dependencies into `PlayerInteractionController`. Feature controllers do not look up autoloads or global services. `WorldClock` uses a one-based day index and integer minute-of-day; it advances only through explicit `Advance(int minutes)` calls and is independent of `SceneTree.Paused`.
 
 `PlayerInteractionController` uses a forward-facing 12×12 `ShapeCast2D` to discover dedicated `InteractionArea` nodes on physics layer 2. Each interactable scene owns its Area2D shape independently of its solid collision shape, so NPC and Terminal can control their interaction footprint without changing movement physics. The controller filters candidates by Player facing direction, then performs a separate direct-space ray query on world physics layer 1 from the Player to each candidate. The Player's own collider is excluded; if the first world-layer hit belongs to the candidate itself, line of sight is clear, but any other world collider blocks the candidate. This deliberately avoids relying on the ordering or collision points returned by a multi-hit ShapeCast when deciding whether a thin wall occludes a target. Among visible candidates, the nearest one is selected. This preserves a forgiving area-based target footprint while preventing interaction through walls. Each interactable scene supplies its own `DialogueId` and `CanCancelInteraction`; NPC dialogue cannot be cancelled with Escape, while Terminal interaction can. The player controller owns prompt visibility, dialogue navigation, cancellation and movement lock. Each interactable scene supplies its own `DialogueId` and `CanCancelInteraction`; NPC dialogue cannot be cancelled with Escape, while Terminal interaction can. The player controller owns prompt visibility, dialogue navigation, cancellation and movement lock.\n\nKeep scenes, scripts, data and assets separate by purpose. Keep feature-specific code near its feature. Shared code requires a real second consumer. Do not create empty classes, placeholder managers or generic abstractions to populate folders. The `.godot/` cache and generated build output must not be committed.
 

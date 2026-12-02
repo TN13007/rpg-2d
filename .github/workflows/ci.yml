@@ -64,6 +64,8 @@ jobs:
         run: dotnet build RPG2D.csproj --verbosity minimal
       - name: Build Godot C# project
         run: godot --headless --build-solutions --path . --quit
+      - name: Test GameSession scene-change integration
+        run: timeout 30s godot --headless --path . res://scenes/prototypes/game_session_integration_test.tscn
       - name: Smoke test configured main scene
         run: godot --headless --path . --quit-after 3
       - name: Run unified validation
