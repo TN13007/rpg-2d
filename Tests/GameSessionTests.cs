@@ -17,11 +17,13 @@ namespace RPG2D.Tests
             PlayerDataState playerData = new();
             WorldClock worldClock = new(dayIndex: 2, minuteOfDay: 480);
 
-            GameSession session = new(itemDatabase, playerData, worldClock, new ShopState());
+            ShopState shopState = new();
+            GameSession session = new(itemDatabase, playerData, worldClock, shopState);
 
             Assert.Same(itemDatabase, session.ItemDatabase);
             Assert.Same(playerData, session.PlayerData);
             Assert.Same(worldClock, session.WorldClock);
+            Assert.Same(shopState, session.ShopState);
         }
 
         [Fact]
@@ -41,6 +43,9 @@ namespace RPG2D.Tests
             );
             Assert.Throws<System.ArgumentNullException>(
                 () => new GameSession(itemDatabase, playerData, null!, new ShopState())
+            );
+            Assert.Throws<System.ArgumentNullException>(
+                () => new GameSession(itemDatabase, playerData, worldClock, null!)
             );
         }
     }
