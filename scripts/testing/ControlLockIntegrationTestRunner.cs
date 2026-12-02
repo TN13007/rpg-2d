@@ -98,7 +98,10 @@ namespace RPG2D.Testing
 
             ShopController shopController = player
                 .GetNode<Node>("PlayerInteractionController")
-                .GetNode<ShopController>("ShopController");
+                .GetChildren()
+                .OfType<ShopController>()
+                .SingleOrDefault()
+                ?? throw new InvalidOperationException("PlayerInteractionController did not create a ShopController.");
             Assert(
                 shopController.Open(ShopMode.Buying),
                 "Configured Shop should open in the integration scene."
