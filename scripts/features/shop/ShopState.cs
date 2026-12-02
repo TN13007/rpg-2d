@@ -24,9 +24,8 @@ namespace RPG2D.Features.Shop
 
             if (_removedShopIds.Contains(definition.Id))
             {
-                Warn($"Ignoring stale definition for removed shop '{definition.Id}'.");
-                throw new InvalidOperationException(
-                    $"Shop '{definition.Id}' was removed from the current shop catalog."
+                return new ReadOnlyDictionary<string, int>(
+                    new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
                 );
             }
 
@@ -105,6 +104,13 @@ namespace RPG2D.Features.Shop
             }
 
             GetOrInitializeStock(definition);
+            if (_removedShopIds.Contains(definition.Id))
+            {
+                throw new InvalidOperationException(
+                    $"Shop '{definition.Id}' was removed from the current shop catalog."
+                );
+            }
+
             Dictionary<string, int> stockByItem = _stockByShop[definition.Id];
             if (!stockByItem.TryGetValue(itemId, out int currentStock))
             {

@@ -495,29 +495,60 @@ namespace RPG2D.Tests
         }
 
         [Fact]
-        public void ShopState_WhenRemovedShopIsOpenedAgain_RejectsStaleDefinition()
+        public void ShopState_WhenRemovedShopIsAccessed_ReturnsNoStockAndCannotBePurchased()
         {
-            ShopState shopState = new();
+            ItemDatabase itemDatabase = CreateItemDatabase();
+            PlayerData playerData = new(500);
             ShopDefinition removedShop = CreateShop();
-            shopState.GetOrInitializeStock(removedShop);
+            ShopState shopState = new();
+            ShopData existingShopData = new(removedShop, playerData, itemDatabase, shopState);
             List<string> warnings = new();
             shopState.WarningRaised += warnings.Add;
 
             shopState.ReconcileDefinitions(Array.Empty<ShopDefinition>());
 
-            Assert.Throws<InvalidOperationException>(
-                () => shopState.GetOrInitializeStock(removedShop)
-            );
-
+            Assert.Empty(shopState.GetOrInitializeStock(removedShop));
+            Assert.Equal(0, shopState.GetStock(removedShop, "item_a"));
             Assert.False(shopState.ContainsShop("test_shop"));
+
+            existingShopData.ConfirmSelection();
+
+            Assert.Equal(500, playerData.Currency);
+            Assert.Equal(0, playerData.GetItemQuantity("item_a"));
+            Assert.Equal(ShopFeedbackKind.Error, existingShopData.Feedback.Kind);
             Assert.Contains(
                 warnings,
                 warning => warning.Contains("removed shop 'test_shop'", StringComparison.OrdinalIgnoreCase)
             );
-            Assert.Contains(
-                warnings,
-                warning => warning.Contains("stale definition", StringComparison.OrdinalIgnoreCase)
+            Assert.Throws<InvalidOperationException>(
+                () => shopState.DecrementStock(removedShop, "item_a", 1)
             );
+        }
+
+        [Fact]
+        public void ShopState_WhenRemovedShopIsReintroducedByCatalog_InitializesNewStock()
+        {
+            ShopState shopState = new();
+            ShopDefinition removedShop = CreateShop();
+            shopState.GetOrInitializeStock(removedShop);
+            shopState.DecrementStock(removedShop, "item_a", 2);
+            shopState.ReconcileDefinitions(Array.Empty<ShopDefinition>());
+
+            ShopDefinition reintroducedShop = ShopDatabase.FromJson("""
+                {
+                  "id": "test_shop",
+                  "name": "Cửa hàng được thêm lại",
+                  "items": [
+                    { "itemId": "item_a", "price": 100, "stock": 8 }
+                  ],
+                  "buybackPrices": []
+                }
+                """);
+
+            shopState.ReconcileDefinitions(new[] { reintroducedShop });
+
+            Assert.True(shopState.ContainsShop("test_shop"));
+            Assert.Equal(8, shopState.GetStock(reintroducedShop, "item_a"));
         }
 
         [Fact]
