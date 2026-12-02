@@ -36,7 +36,7 @@ Validate one complete player journey before expanding the system set. Design dir
 - PR [#30 — Shop UI redesign](https://github.com/TN13007/rpg-2d/pull/30) and PR [#31 — dialogue-driven Shop modes](https://github.com/TN13007/rpg-2d/pull/31) are merged. Shop Buy/Sell mode selection now belongs to the shared Dialogue graph.
 - PR [#38 — RPG2D architecture audit](https://github.com/TN13007/rpg-2d/pull/38) is merged. The current architecture baseline and recommended implementation sequence are documented in [Architecture Audit](Docs/Architecture/ArchitectureAudit.md).
 - PR [#41 — mandatory post-merge documentation sync](https://github.com/TN13007/rpg-2d/pull/41) is merged. Every merge now requires a documentation synchronization pass before dependent implementation work continues.
-- Draft PR [#32 — first reusable NPC interaction](https://github.com/TN13007/rpg-2d/pull/32) proposes a reusable front-facing interaction contract for NPCs and Terminals; it is not part of `main` until reviewed and merged.
+- PR [#32 — first reusable NPC interaction](https://github.com/TN13007/rpg-2d/pull/32) is merged into `main`; Issue #18 is closed. The Player now has a reusable front-facing NPC/Terminal interaction path.
 
 ## Agent-owned delivery protocol
 
@@ -110,9 +110,9 @@ Do not request manual testing merely to repeat assertions already proven by reli
 
 ## Current handoff
 
-**Current delivery:** Issue [#18 — first reusable NPC interaction](https://github.com/TN13007/rpg-2d/issues/18) is proposed in Draft [PR #32](https://github.com/TN13007/rpg-2d/pull/32) on `feat/issue-18-first-npc`. The branch is synchronized with `main`, including PR #44. GitHub Actions run [#438](https://github.com/TN13007/rpg-2d/actions/runs/46915713153) passed on implementation commit `8f7c93a8cfed53d1d0b4c5e307c4ede480b8c4e2`. The remaining owner gate is the in-engine NPC occlusion and interaction regression playtest; headless CI does not verify those player-facing physics interactions.
+**Current delivery:** Issue [#48 — token-based ControlLock](https://github.com/TN13007/rpg-2d/issues/48) is being implemented on `feat/issue-48-token-control-lock`. The task replaces direct Player physics-processing toggles with independently owned disposable tokens. Dialogue and Shop each own a token so closing Shop cannot release Dialogue's movement lock. The next implementation task after #48 is [#46 — GameSession composition root and deterministic WorldClock](https://github.com/TN13007/rpg-2d/issues/46).
 
-**Next action:** owner playtest the front-facing NPC/Terminal interaction, including wall occlusion, direction filtering, NPC dialogue close behavior, Terminal cancellation, and Shop Buy/Sell regression. Once the playtest passes, mark PR #32 ready for review and merge only with repository-owner approval. Then proceed to [Issue #33 — attend a scheduled class from the player's assigned seat](https://github.com/TN13007/rpg-2d/issues/33).
+**Next action:** complete ControlLock unit tests, Player/Dialogue/Shop integration, Godot build and unified validation; open a PR and verify CI on its exact head commit. Owner review and merge remain the repository owner's responsibility.
 
 ## Learning evidence
 
