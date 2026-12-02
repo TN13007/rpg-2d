@@ -65,6 +65,7 @@ namespace RPG2D.Testing
                 PlayerDataState originalPlayerData = originalSession.PlayerData;
                 ItemDatabase originalItemDatabase = originalSession.ItemDatabase;
                 WorldClock originalWorldClock = originalSession.WorldClock;
+                ShopState originalShopState = originalSession.ShopState;
 
                 ChangeScene(sceneTree, PlayerMovementScenePath);
                 await WaitForFrames(sceneTree, 2);
@@ -118,6 +119,11 @@ namespace RPG2D.Testing
                     originalWorldClock,
                     sessionHost.Session.WorldClock,
                     "WorldClock after changing scenes"
+                );
+                AssertSame(
+                    originalShopState,
+                    sessionHost.Session.ShopState,
+                    "ShopState after changing scenes"
                 );
                 VerifySceneInjection(
                     sceneTree,
