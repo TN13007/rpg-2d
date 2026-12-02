@@ -57,6 +57,10 @@ RPG-2D/
 └── project.godot
 ```
 
+## Player control ownership
+
+`PlayerController` owns one `ControlLock` instance shared with the Player's interaction and feature controllers. Features acquire independent disposable tokens with centralized diagnostic labels (`LockOwners.Dialogue`, `LockOwners.Shop` and `LockOwners.Study`). The Player remains unable to move while any token is outstanding. Each owner releases only its own token and disposes it during `_ExitTree()` cleanup; a feature must not toggle `PlayerController` physics processing directly to acquire or release movement ownership. Outstanding owner tags are exposed for debug leak diagnostics.
+
 ## Responsibilities
 
 | Folder | Responsibility |
@@ -73,7 +77,7 @@ RPG-2D/
 | `scenes/` | Godot scenes grouped by player-facing feature or composition role. |
 | `scripts/bootstrap/` | Application entry point and top-level runtime composition. |
 | `scripts/features/` | Feature-owned gameplay and presentation code, grouped by domain. |
-| `scripts/features/exploration/` | Player movement, animation and player-side interaction orchestration. |
+| `scripts/features/exploration/` | Player movement, animation, player-side interaction orchestration and the Player-owned `ControlLock` contract. |
 | `scripts/features/interaction/` | Dialogue interactable configuration, dialogue UI and dialogue definitions/loading. |
 | `scripts/features/playerdata/` | Typed item definitions, Inventory/currency state and player-data loading. |
 | `scripts/features/shop/` | Shop state and transaction rules, authored catalogue loading, and interaction UI. |
