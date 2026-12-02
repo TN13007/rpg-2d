@@ -112,9 +112,9 @@ Do not request manual testing merely to repeat assertions already proven by reli
 
 ## Current handoff
 
-**Current delivery:** Issue [#47 — session-scoped ShopState](https://github.com/TN13007/rpg-2d/issues/47) is being implemented on `feat/issue-47-session-shop-state`, based on merged PR #55 commit `a615955`. PR #55 owner playtest passed; the merge is present on `main`, Issue #46 is closed, and the architecture documents have been verified. This task adds mutable shop stock to GameSession, preserves authored definitions, and makes ShopData the purchase transaction coordinator.
+**Current delivery:** Issue [#47 — session-scoped ShopState](https://github.com/TN13007/rpg-2d/issues/47) is implemented on [draft PR #56](https://github.com/TN13007/rpg-2d/pull/56), based on merged PR #55 commit `a615955`. PR #55 owner playtest passed; its merge is present on `main`, Issue #46 is closed, and the architecture documents were verified. PR #56 adds session-owned runtime stock, definition reconciliation, and purchase coordination through ShopData. Push CI #514 and PR CI #515 passed on head `491ab366ecc12056914dd0b25f6c2ad580391dd3` (95/95 .NET tests, 24/24 tooling tests, Godot build and both integration runners).
 
-**Next action:** complete ShopState reconciliation and purchase tests, run the full Godot/.NET/tooling validation, open a PR and verify CI on its exact head. Owner review/playtest and merge remain the repository owner's responsibility.
+**Next action:** owner playtests the Shop buy/reopen/scene-change journey on PR #56. After the owner confirms it, mark the PR ready for review; owner retains merge authority.
 
 ## Learning evidence
 
