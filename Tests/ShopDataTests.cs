@@ -75,7 +75,8 @@ namespace RPG2D.Tests
         {
             ItemDatabase itemDatabase = CreateItemDatabase();
             PlayerData playerData = new(500);
-            ShopData shopData = new(CreateShop(), playerData, itemDatabase, new ShopState());
+            ShopDefinition shop = CreateShop();
+            ShopData shopData = new(shop, playerData, itemDatabase, new ShopState());
 
             shopData.ChangeQuantity(1);
             ShopDataOutcome outcome = shopData.ConfirmSelection();
@@ -84,7 +85,7 @@ namespace RPG2D.Tests
             Assert.Equal(300, playerData.Currency);
             Assert.Equal(2, playerData.GetItemQuantity("item_a"));
             Assert.Equal(3, shopData.Items[0].Stock);
-            Assert.Equal(5, CreateShop().Items[0].Stock);
+            Assert.Equal(5, shop.Items[0].Stock);
             Assert.Equal(ShopFeedbackKind.PurchaseSucceeded, shopData.Feedback.Kind);
         }
 
