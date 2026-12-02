@@ -414,7 +414,6 @@ namespace RPG2D.Features.Exploration
 
         public override void _ExitTree()
         {
-            _shopController?.Close();
             ReleaseDialogueLock();
         }
 
