@@ -36,7 +36,11 @@ namespace RPG2D.Features.Exploration
         internal PlayerDataState ConfiguredPlayerData => _playerData;
         internal ItemDatabase ConfiguredItemDatabase => _itemDatabase;
 
-        public void Configure(PlayerDataState playerData, ItemDatabase itemDatabase)
+        public void Configure(
+            PlayerDataState playerData,
+            ItemDatabase itemDatabase,
+            ShopState shopState
+        )
         {
             if (_isConfigured)
             {
@@ -47,7 +51,13 @@ namespace RPG2D.Features.Exploration
 
             _playerData = playerData ?? throw new ArgumentNullException(nameof(playerData));
             _itemDatabase = itemDatabase ?? throw new ArgumentNullException(nameof(itemDatabase));
-            _shopController.Configure(_playerData, _itemDatabase, _playerController.ControlLock);
+            ArgumentNullException.ThrowIfNull(shopState);
+            _shopController.Configure(
+                _playerData,
+                _itemDatabase,
+                shopState,
+                _playerController.ControlLock
+            );
             _isConfigured = true;
         }
 
