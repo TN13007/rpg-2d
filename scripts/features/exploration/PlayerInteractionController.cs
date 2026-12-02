@@ -315,6 +315,25 @@ namespace RPG2D.Features.Exploration
 
             DialogueChoiceDefinition choice = _choiceOptions[_selectedChoiceIndex];
 
+            if (string.Equals(choice.Action, "changeScene", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!DialogueChoiceDefinition.IsSupportedScenePath(choice.ScenePath))
+                {
+                    _interactionUi.SetFeedback("Đường dẫn scene không hợp lệ.");
+                    return;
+                }
+
+                Error changeSceneResult = GetTree().ChangeSceneToFile(choice.ScenePath);
+                if (changeSceneResult != Error.Ok)
+                {
+                    _interactionUi.SetFeedback(
+                        $"Không thể chuyển scene '{choice.ScenePath}': {changeSceneResult}."
+                    );
+                }
+
+                return;
+            }
+
             if (string.Equals(choice.Action, "openShop", StringComparison.OrdinalIgnoreCase))
             {
                 if (!DialogueChoiceDefinition.IsSupportedShopMode(choice.ShopMode) ||

@@ -379,6 +379,181 @@ namespace RPG2D.Tests
             );
         }
 
+
+
+        [Fact]
+        public void ConfirmSelection_WhenStockIsZero_RejectsPurchaseWithoutMutation()
+        {
+            ItemDatabase itemDatabase = CreateItemDatabase();
+            PlayerData playerData = new(1000);
+            ShopDefinition shop = CreateShopWithStock(0);
+            ShopState shopState = new();
+            ShopData shopData = new(shop, playerData, itemDatabase, shopState);
+
+            shopData.ChangeQuantity(1);
+            shopData.ConfirmSelection();
+
+            Assert.Equal(1, shopData.SelectedQuantity);
+            Assert.Equal(1000, playerData.Currency);
+            Assert.Equal(0, playerData.GetItemQuantity("item_a"));
+            Assert.Equal(0, shopState.GetStock(shop, "item_a"));
+            Assert.Equal(ShopFeedbackKind.Error, shopData.Feedback.Kind);
+        }
+
+        [Fact]
+        public void ConfirmSelection_WhenCurrencyIsInsufficient_LeavesPlayerAndStockUnchanged()
+        {
+            ItemDatabase itemDatabase = CreateItemDatabase();
+            PlayerData playerData = new(99);
+            ShopDefinition shop = CreateShop();
+            ShopState shopState = new();
+            ShopData shopData = new(shop, playerData, itemDatabase, shopState);
+
+            shopData.ConfirmSelection();
+
+            Assert.Equal(99, playerData.Currency);
+            Assert.Equal(0, playerData.GetItemQuantity("item_a"));
+            Assert.Equal(5, shopState.GetStock(shop, "item_a"));
+            Assert.Equal(ShopFeedbackKind.Error, shopData.Feedback.Kind);
+            Assert.Contains("không đủ tiền", shopData.Feedback.Message);
+        }
+
+        [Fact]
+        public void ConfirmSelection_WhenInventoryRejectsItem_LeavesCurrencyAndStockUnchanged()
+        {
+            ItemDatabase itemDatabase = CreateItemDatabase();
+            PlayerData playerData = new(500);
+            Item incompatibleItem = new ConsumableItem
+            {
+                Id = "item_a",
+                Name = "Định nghĩa cũ",
+                Stackable = true,
+                MaxStackSize = 10
+            };
+            Assert.True(playerData.TryAddItem(incompatibleItem, 1));
+
+            ShopDefinition shop = CreateShop();
+            ShopState shopState = new();
+            ShopData shopData = new(shop, playerData, itemDatabase, shopState);
+
+            shopData.ConfirmSelection();
+
+            Assert.Equal(500, playerData.Currency);
+            Assert.Equal(1, playerData.GetItemQuantity("item_a"));
+            Assert.Equal(5, shopState.GetStock(shop, "item_a"));
+            Assert.Equal(ShopFeedbackKind.Error, shopData.Feedback.Kind);
+            Assert.Contains("Inventory", shopData.Feedback.Message);
+        }
+
+        [Fact]
+        public void ConfirmSelection_WhenItemIsMissingFromDatabase_DoesNotConsumeStock()
+        {
+            ItemDatabase itemDatabase = CreateItemDatabase();
+            PlayerData playerData = new(500);
+            ShopDefinition shop = ShopDatabase.FromJson("""
+                {
+                  "id": "test_shop",
+                  "name": "Cửa hàng thử nghiệm",
+                  "items": [
+                    { "itemId": "missing_item", "price": 100, "stock": 5 }
+                  ],
+                  "buybackPrices": []
+                }
+                """);
+            ShopState shopState = new();
+            ShopData shopData = new(shop, playerData, itemDatabase, shopState);
+
+            Assert.False(shopData.Items[0].IsAvailable);
+            shopData.ConfirmSelection();
+
+            Assert.Equal(500, playerData.Currency);
+            Assert.Equal(0, playerData.GetItemQuantity("missing_item"));
+            Assert.Equal(5, shopState.GetStock(shop, "missing_item"));
+            Assert.Equal(ShopFeedbackKind.Error, shopData.Feedback.Kind);
+        }
+
+        [Fact]
+        public void ShopState_WhenShopIdAndItemIdDifferOnlyByCase_SharesRuntimeStock()
+        {
+            ShopState shopState = new();
+            ShopDefinition original = CreateShop();
+            shopState.GetOrInitializeStock(original);
+            shopState.DecrementStock(original, "item_a", 2);
+            ShopDefinition sameIdentityWithDifferentCase = ShopDatabase.FromJson("""
+                {
+                  "id": "TEST_SHOP",
+                  "name": "Cửa hàng cùng định danh",
+                  "items": [
+                    { "itemId": "ITEM_A", "price": 100, "stock": 9 }
+                  ],
+                  "buybackPrices": []
+                }
+                """);
+
+            Assert.Equal(3, shopState.GetStock(sameIdentityWithDifferentCase, "ITEM_A"));
+            Assert.Equal(3, shopState.GetStock(original, "item_a"));
+        }
+
+        [Fact]
+        public void ShopState_WhenRemovedShopIsOpenedAgain_RejectsStaleDefinition()
+        {
+            ShopState shopState = new();
+            ShopDefinition removedShop = CreateShop();
+            shopState.GetOrInitializeStock(removedShop);
+            List<string> warnings = new();
+            shopState.WarningRaised += warnings.Add;
+
+            shopState.ReconcileDefinitions(Array.Empty<ShopDefinition>());
+
+            Assert.Throws<InvalidOperationException>(
+                () => shopState.GetOrInitializeStock(removedShop)
+            );
+
+            Assert.False(shopState.ContainsShop("test_shop"));
+            Assert.Contains(
+                warnings,
+                warning => warning.Contains("removed shop 'test_shop'", StringComparison.OrdinalIgnoreCase)
+            );
+            Assert.Contains(
+                warnings,
+                warning => warning.Contains("stale definition", StringComparison.OrdinalIgnoreCase)
+            );
+        }
+
+        [Fact]
+        public void ShopState_WhenCatalogContainsInvalidDefinition_DoesNotPartiallyReconcile()
+        {
+            ShopState shopState = new();
+            ShopDefinition existingShop = CreateShop();
+            shopState.GetOrInitializeStock(existingShop);
+            shopState.DecrementStock(existingShop, "item_a", 1);
+            ShopDefinition invalidShop = CreateShop();
+            invalidShop.Id = "invalid_shop";
+            invalidShop.Items[0].Stock = -1;
+
+            Assert.Throws<InvalidOperationException>(
+                () => shopState.ReconcileDefinitions(new[] { invalidShop })
+            );
+
+            Assert.True(shopState.ContainsShop("test_shop"));
+            Assert.False(shopState.ContainsShop("invalid_shop"));
+            Assert.Equal(4, shopState.GetStock(existingShop, "item_a"));
+        }
+
+        private static ShopDefinition CreateShopWithStock(int stock)
+        {
+            return ShopDatabase.FromJson($$"""
+                {
+                  "id": "test_shop",
+                  "name": "Cửa hàng thử nghiệm",
+                  "items": [
+                    { "itemId": "item_a", "price": 100, "stock": {{stock}} }
+                  ],
+                  "buybackPrices": []
+                }
+                """);
+        }
+
         private static Item GetItem(ItemDatabase itemDatabase, string itemId)
         {
             Assert.True(itemDatabase.TryGetItem(itemId, out Item item));

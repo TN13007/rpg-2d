@@ -13,15 +13,21 @@ namespace RPG2D.Features.Shop
     {
         private readonly Dictionary<string, Dictionary<string, int>> _stockByShop =
             new(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _removedShopIds =
+            new(StringComparer.OrdinalIgnoreCase);
 
         public event Action<string>? WarningRaised;
 
         public IReadOnlyDictionary<string, int> GetOrInitializeStock(ShopDefinition definition)
         {
-            ArgumentNullException.ThrowIfNull(definition);
-            if (string.IsNullOrWhiteSpace(definition.Id) || definition.Items == null)
+            ValidateDefinition(definition);
+
+            if (_removedShopIds.Contains(definition.Id))
             {
-                throw new ArgumentException("Shop definition requires an ID and item list.", nameof(definition));
+                Warn($"Ignoring stale definition for removed shop '{definition.Id}'.");
+                throw new InvalidOperationException(
+                    $"Shop '{definition.Id}' was removed from the current shop catalog."
+                );
             }
 
             if (!_stockByShop.TryGetValue(definition.Id, out Dictionary<string, int>? stockByItem))
@@ -33,19 +39,7 @@ namespace RPG2D.Features.Shop
             HashSet<string> currentItemIds = new(StringComparer.OrdinalIgnoreCase);
             foreach (ShopItemDefinition item in definition.Items)
             {
-                if (item == null || string.IsNullOrWhiteSpace(item.ItemId) || item.Stock < 0)
-                {
-                    throw new InvalidOperationException(
-                        $"Shop '{definition.Id}' contains an invalid stock definition."
-                    );
-                }
-
-                if (!currentItemIds.Add(item.ItemId))
-                {
-                    throw new InvalidOperationException(
-                        $"Shop '{definition.Id}' contains duplicate item ID '{item.ItemId}'."
-                    );
-                }
+                currentItemIds.Add(item.ItemId);
             }
 
             foreach (string staleItemId in stockByItem.Keys
@@ -148,8 +142,8 @@ namespace RPG2D.Features.Shop
 
             foreach (ShopDefinition definition in currentDefinitions)
             {
-                ArgumentNullException.ThrowIfNull(definition);
-                if (string.IsNullOrWhiteSpace(definition.Id) || !currentShopIds.Add(definition.Id))
+                ValidateDefinition(definition);
+                if (!currentShopIds.Add(definition.Id))
                 {
                     throw new ArgumentException(
                         "Current shop definitions must have unique, non-empty IDs.",
@@ -158,11 +152,17 @@ namespace RPG2D.Features.Shop
                 }
             }
 
+            foreach (string currentShopId in currentShopIds)
+            {
+                _removedShopIds.Remove(currentShopId);
+            }
+
             foreach (string staleShopId in _stockByShop.Keys
                 .Where(shopId => !currentShopIds.Contains(shopId))
                 .ToArray())
             {
                 _stockByShop.Remove(staleShopId);
+                _removedShopIds.Add(staleShopId);
                 Warn($"Ignoring stale runtime stock for removed shop '{staleShopId}'.");
             }
 
@@ -175,6 +175,36 @@ namespace RPG2D.Features.Shop
         public bool ContainsShop(string shopId)
         {
             return !string.IsNullOrWhiteSpace(shopId) && _stockByShop.ContainsKey(shopId);
+        }
+
+        private static void ValidateDefinition(ShopDefinition definition)
+        {
+            ArgumentNullException.ThrowIfNull(definition);
+            if (string.IsNullOrWhiteSpace(definition.Id) || definition.Items == null)
+            {
+                throw new ArgumentException(
+                    "Shop definition requires an ID and item list.",
+                    nameof(definition)
+                );
+            }
+
+            HashSet<string> itemIds = new(StringComparer.OrdinalIgnoreCase);
+            foreach (ShopItemDefinition item in definition.Items)
+            {
+                if (item == null || string.IsNullOrWhiteSpace(item.ItemId) || item.Stock < 0)
+                {
+                    throw new InvalidOperationException(
+                        $"Shop '{definition.Id}' contains an invalid stock definition."
+                    );
+                }
+
+                if (!itemIds.Add(item.ItemId))
+                {
+                    throw new InvalidOperationException(
+                        $"Shop '{definition.Id}' contains duplicate item ID '{item.ItemId}'."
+                    );
+                }
+            }
         }
 
         private void Warn(string message)
