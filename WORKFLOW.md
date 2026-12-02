@@ -110,9 +110,9 @@ Do not request manual testing merely to repeat assertions already proven by reli
 
 ## Current handoff
 
-**Current delivery:** Issue [#31 — Shop dialogue modes](https://github.com/TN13007/rpg-2d/issues/31) is being implemented on `feat/issue-31-shop-dialogue-modes`. PR #30 and the Shop transaction flow are merged.
+**Current delivery:** Issue [#18 — first reusable NPC interaction](https://github.com/TN13007/rpg-2d/issues/18) is proposed in Draft [PR #32](https://github.com/TN13007/rpg-2d/pull/32) on `feat/issue-18-first-npc`. The branch is synchronized with the latest `main`, including PR #44. Automated CI passed on the prior PR head; the synchronized head must pass CI again before handoff. The NPC occlusion and dialogue/Shop regression playtests remain owner validation.
 
-**Next action:** route the Buy/Sell choice through the shared Dialogue graph, keep Shop UI mode-specific, synchronize the dialogue modding and Shop contracts, and validate the new PR. The repository owner retains merge authority.
+**Next action:** complete the front-facing NPC/Terminal interaction verification, including wall occlusion and regression checks for dialogue and Shop. Once PR #32 is reviewed and merged, proceed to [Issue #33 — attend a scheduled class from the player's assigned seat](https://github.com/TN13007/rpg-2d/issues/33). The repository owner retains merge authority.
 
 ## Learning evidence
 
