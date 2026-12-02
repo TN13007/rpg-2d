@@ -42,7 +42,7 @@ def main():
         code = run([
             "dotnet", "format", "style", project,
             "--no-restore", "--verify-no-changes",
-            "--diagnostics", "IDE1006", "--severity", "warn",
+            "--diagnostics", "IDE1006", "IDE0011", "IDE0040", "--severity", "warn",
         ])
         if code:
             return code

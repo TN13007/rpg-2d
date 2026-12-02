@@ -8,13 +8,20 @@ indent_style = space
 indent_size = 4
 
 [*.cs]
+# Keep C# formatting aligned with the Godot C# style guide.
 csharp_prefer_braces = true:warning
+csharp_new_line_before_open_brace = all
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+
+# Enforce the naming and code-style diagnostics selected for this project.
+dotnet_diagnostic.IDE0011.severity = warning
+dotnet_diagnostic.IDE0040.severity = warning
 dotnet_diagnostic.IDE1006.severity = warning
 
 dotnet_naming_rule.types_pascal.severity = warning
 dotnet_naming_rule.types_pascal.symbols = types
 dotnet_naming_rule.types_pascal.style = pascal
-dotnet_naming_symbols.types.applicable_kinds = class, struct, interface, enum, delegate, namespace
+dotnet_naming_symbols.types.applicable_kinds = class, struct, enum, delegate, namespace
 dotnet_naming_symbols.types.applicable_accessibilities = *
 dotnet_naming_style.pascal.capitalization = pascal_case
 
@@ -39,11 +46,11 @@ dotnet_naming_symbols.constants.applicable_kinds = field
 dotnet_naming_symbols.constants.applicable_accessibilities = *
 dotnet_naming_symbols.constants.required_modifiers = const
 
-dotnet_naming_rule.fields_underscore.severity = warning
-dotnet_naming_rule.fields_underscore.symbols = fields
-dotnet_naming_rule.fields_underscore.style = underscore_camel
-dotnet_naming_symbols.fields.applicable_kinds = field
-dotnet_naming_symbols.fields.applicable_accessibilities = *
+dotnet_naming_rule.private_fields_underscore.severity = warning
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
 dotnet_naming_style.underscore_camel.required_prefix = _
 dotnet_naming_style.underscore_camel.capitalization = camel_case
 
@@ -53,3 +60,11 @@ dotnet_naming_rule.locals_camel.style = camel
 dotnet_naming_symbols.locals.applicable_kinds = parameter, local
 dotnet_naming_symbols.locals.applicable_accessibilities = *
 dotnet_naming_style.camel.capitalization = camel_case
+
+dotnet_naming_rule.type_parameters_t_prefixed.severity = warning
+dotnet_naming_rule.type_parameters_t_prefixed.symbols = type_parameters
+dotnet_naming_rule.type_parameters_t_prefixed.style = t_prefixed_pascal
+dotnet_naming_symbols.type_parameters.applicable_kinds = type_parameter
+dotnet_naming_symbols.type_parameters.applicable_accessibilities = *
+dotnet_naming_style.t_prefixed_pascal.required_prefix = T
+dotnet_naming_style.t_prefixed_pascal.capitalization = pascal_case
