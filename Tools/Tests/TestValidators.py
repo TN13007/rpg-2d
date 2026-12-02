@@ -73,6 +73,50 @@ class NamingTests(unittest.TestCase):
         self.assertTrue(any("snake_case" in item for item in issues))
 
 
+    def test_input_action_names_use_snake_case(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "project.godot"
+            path.write_text(
+                "[application]\n"
+                'config/name="RPG2D"\n'
+                "[input]\n"
+                "move_left={}\n"
+                "interaction_confirm={}\n"
+                "[display]\n"
+                "window_width_override=1280\n",
+                encoding="utf-8",
+            )
+            issues = naming.validate_input_actions(path)
+        self.assertEqual([], issues)
+
+    def test_invalid_input_action_names_fail(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "project.godot"
+            path.write_text(
+                "[input]\n"
+                "MoveLeft={}\n"
+                "move-left={}\n"
+                "[display]\n",
+                encoding="utf-8",
+            )
+            issues = naming.validate_input_actions(path)
+        self.assertEqual(2, len(issues))
+        self.assertTrue(all("snake_case" in issue for issue in issues))
+
+    def test_input_action_validation_stops_at_next_section(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "project.godot"
+            path.write_text(
+                "[input]\n"
+                "move_left={}\n"
+                "[display]\n"
+                "WindowSettings={}\n",
+                encoding="utf-8",
+            )
+            issues = naming.validate_input_actions(path)
+        self.assertEqual([], issues)
+
+
 class MarkdownTests(unittest.TestCase):
     def test_heading_anchor(self):
         self.assertIn("project-structure", markdown.anchors("# Project Structure"))

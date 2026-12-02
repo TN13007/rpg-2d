@@ -24,6 +24,8 @@ Follow the [Godot 4.7 C# style guide](https://docs.godotengine.org/en/4.7/tutori
 | Parameter and local variable | camelCase | `targetPosition` |
 | Generic type parameter | T-prefixed PascalCase | `TResult` |
 
+Private-field naming applies only to private fields. Constants retain PascalCase even when they are private. Prefer properties over public mutable fields; keep any unavoidable exposed field PascalCase and document why it is exposed.
+
 **Acronyms:** Follow Godot's two-character exception. Acronyms consisting of exactly two letters remain uppercase where PascalCase is expected and lowercase where camelCase is expected. Longer acronyms use normal PascalCase/camelCase.
 
 | Context | Correct | Incorrect |
@@ -38,6 +40,8 @@ Use the primary class name as its C# file name. Keep namespaces aligned with fea
 
 ## Formatting and language
 - UTF-8, LF, four spaces, one final newline and Allman braces.
+- Use braces for control-flow bodies, including single-statement bodies.
+- Declare accessibility explicitly on non-interface members.
 - One statement per line; separate members with a blank line.
 - Use `var` only when the assigned type is obvious from the expression.
 - Keep nullable reference types enabled and fix warnings instead of suppressing them broadly.
@@ -62,6 +66,8 @@ Follow [Godot's project organization guide](https://docs.godotengine.org/en/4.7/
 Repository-maintenance areas retain their established names: `Docs/`, `Tools/`, `Tests/` and `.github/`. Imported Ninja Adventure assets are grouped under `assets/<category>/ninja_adventure/`. The project-owned category and vendor marker use snake_case; everything beneath the vendor marker preserves the upstream folder names and filenames exactly. This avoids changing asset identity or breaking any references while keeping imported files visibly separate from project-authored assets. The original CC0 license and source README are retained under `assets/licenses/ninja_adventure/` and `assets/reference/ninja_adventure/`.
 
 Godot sidecars such as `.uid` and `.import` are engine-managed; do not rename or edit them manually. Node paths, resource UIDs, signal names and input actions are compatibility-sensitive. Rename them only in a focused migration and update all references.
+
+The repository validators enforce PascalCase for authored node names in text scenes and snake_case for Input Action identifiers in `project.godot`. The Input Action check runs when `project.godot` is part of the change. The scene validator checks authored `[node]` entries; Godot remains authoritative for runtime-generated node names and scene parsing.
 
 ## Authored data
 - JSON property names use camelCase.
@@ -90,6 +96,30 @@ The initial validator checks changed JSON documents and a small explicit set of 
 - Prefer an existing role name over introducing a one-off suffix such as `Session` or `Presenter`. Introduce a new role only when it represents a genuinely distinct responsibility and document why the feature needs it.
 - Keep the primary class name aligned with the file name. Related small definitions may share a file when they belong to the same domain contract, as with `ItemDatabase` and its manifest.
 
+
+## Automated enforcement
+
+The unified CI validation enforces the objective rules that can be checked consistently:
+
+- Roslyn naming diagnostic `IDE1006` for the configured C# naming rules, including private fields and generic type parameters.
+- `IDE0011` for braces and `IDE0040` for explicit accessibility modifiers on non-interface members.
+- C# whitespace formatting, including Allman braces, through `dotnet format whitespace --verify-no-changes`.
+- Compiler warnings as errors in both the application and test projects.
+- PascalCase authored Node names in `.tscn` files and snake_case Input Action names when `project.godot` changes.
+- Existing repository path, JSON, Markdown, scene-structure and test validation.
+
+The C# file-name validator checks PascalCase stems, but does not parse C# to prove that a file name matches its primary class. Review that relationship when adding or renaming scripts. Roslyn and repository validators do not determine whether an abstraction is justified, whether a class has too many responsibilities, or whether lifecycle and ownership choices are architecturally sound; those remain review responsibilities.
+
+## Code review checklist
+
+Apply the relevant checks to each change; do not require unrelated checks for a documentation-only or data-only change.
+
+- [ ] **Ownership:** the feature owns its rules, the scene owns composition/wiring, and no speculative manager, interface, factory or service layer was introduced.
+- [ ] **Lifecycle:** Godot callbacks, physics work, node lookups and signal subscriptions use the appropriate lifecycle and ownership scope.
+- [ ] **Compatibility:** changed Node paths, resource UIDs, signal names, Input Actions and stable content IDs have all references and serialized data updated.
+- [ ] **Data and errors:** external/authored data is validated at its boundary; exceptions are handled meaningfully and are not swallowed.
+- [ ] **Testability:** tests assert observable behavior and cover relevant invalid, boundary and regression cases without depending on private implementation details.
+- [ ] **Documentation:** durable behavior, API, data, architecture and workflow knowledge is updated in its canonical document.
 
 ## Godot lifecycle
 - Use the appropriate Godot lifecycle callback; separate initialization from per-frame work.

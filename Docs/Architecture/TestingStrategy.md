@@ -44,7 +44,11 @@ python Tools/CheckScenes.py scenes/world/characters/npc.tscn
 
 The checker follows the Godot 4 text-scene section order: scene descriptor, external resources, internal resources, nodes and connections. It checks the descriptor, section ordering, one scene root, node-parent paths, duplicate resource/node identifiers, resource references and resolvable `res://` paths. It reports file and line numbers and exits non-zero when it finds an issue.
 
-This is intentionally a structural pre-check, not a second implementation of Godot's text-resource parser. It cannot prove every property value, resource type, script contract or runtime behavior is valid. Godot itself remains authoritative: CI still runs the headless editor import, C# build and configured main-scene smoke test after this checker.
+The checker also enforces PascalCase for authored node names in `[node]` sections. It does not inspect runtime-generated nodes. This is intentionally a structural pre-check, not a second implementation of Godot's text-resource parser. It cannot prove every property value, resource type, script contract or runtime behavior is valid. Godot itself remains authoritative: CI still runs the headless editor import, C# build and configured main-scene smoke test after this checker.
+
+## Godot Input Action naming validator
+
+When `project.godot` is included in a change, `Tools/CheckProjectNaming.py` reads its `[input]` section and checks that each Input Action identifier uses snake_case. The validator stops at the next section header and ignores settings outside `[input]`. Regression tests cover valid names, invalid names and section boundaries. The check does not rename actions or rewrite the project file; a failing change must update the action name and all code references deliberately.
 
 ## Godot verification
 
@@ -76,7 +80,7 @@ Run from the repository root:
 python Tools/Validate.py --base origin/main --head HEAD
 ```
 
-For a PR branch, add `--branch <branch-name> --check-branch`. The unified script runs Python tooling tests, the TSCN structure checker, Markdown link/anchor validation, changed-path/JSON naming validation and .NET Release tests. It stops at the first failed command and propagates the non-zero exit code. GitHub Actions calls the same entry point.
+For a PR branch, add `--branch <branch-name> --check-branch`. The unified script runs Python tooling tests, the TSCN structure and Node naming checker, Markdown link/anchor validation, changed-path/JSON/Input Action naming validation and .NET Release tests. It then verifies C# style diagnostics `IDE1006`, `IDE0011` and `IDE0040`, followed by whitespace formatting for both the application and test projects. Both projects treat compiler warnings as errors. It stops at the first failed command and propagates the non-zero exit code. GitHub Actions calls the same entry point.
 
 ## Test quality
 - Tests must be deterministic and independent of wall-clock time, network and machine-specific paths unless explicitly testing that dependency.

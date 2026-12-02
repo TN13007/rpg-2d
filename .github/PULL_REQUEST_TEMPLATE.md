@@ -48,6 +48,7 @@ Commands and results:
 ## Risks and limitations
 
 ## Reviewer focus
+Apply the relevant items from [Coding Standards — Code review checklist](../Docs/Architecture/CodingStandards.md#code-review-checklist). Pay particular attention to ownership, Godot lifecycle, compatibility-sensitive names/references, data/error boundaries and observable tests.
 
 ## Learning record
 Product verification and learning verification are separate. Record learning evidence in WORKFLOW.md only when demonstrated.

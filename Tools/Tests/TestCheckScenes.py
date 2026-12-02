@@ -95,5 +95,25 @@ class CheckScenesTests(unittest.TestCase):
         self.assertEqual([], issues)
 
 
+    def test_node_names_must_use_pascal_case(self) -> None:
+        issues = self.write_scene(
+            '[gd_scene format=3]\n'
+            '[node name="player_root" type="Node2D"]\n'
+            '[node name="child-node" type="Node2D" parent="."]\n'
+        )
+        invalid_names = [
+            issue.message for issue in issues if "must use PascalCase" in issue.message
+        ]
+        self.assertEqual(2, len(invalid_names))
+
+    def test_node_names_allow_pascal_case_with_digits(self) -> None:
+        issues = self.write_scene(
+            '[gd_scene format=3]\n'
+            '[node name="Player2D" type="Node2D"]\n'
+            '[node name="CollisionShape2D" type="CollisionShape2D" parent="."]\n'
+        )
+        self.assertEqual([], issues)
+
+
 if __name__ == "__main__":
     unittest.main()
