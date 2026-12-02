@@ -4,6 +4,9 @@ using Godot;
 using RPG2D.Bootstrap;
 using RPG2D.Core;
 using RPG2D.Features.Exploration;
+using RPG2D.Features.Interaction;
+using RPG2D.Features.Interaction.Data;
+using RPG2D.Features.Shop;
 using RPG2D.Features.PlayerData;
 using PlayerDataState = RPG2D.Features.PlayerData.PlayerData;
 
@@ -65,6 +68,29 @@ namespace RPG2D.Testing
                 PlayerDataState originalPlayerData = originalSession.PlayerData;
                 ItemDatabase originalItemDatabase = originalSession.ItemDatabase;
                 WorldClock originalWorldClock = originalSession.WorldClock;
+                ShopState originalShopState = originalSession.ShopState;
+                DialogueDatabase dialogueDatabase = DialogueDatabase.Load();
+                VerifySceneTransitionDialogue(
+                    dialogueDatabase,
+                    "player_movement_terminal",
+                    TerminalInteractionScenePath
+                );
+                VerifySceneTransitionDialogue(
+                    dialogueDatabase,
+                    "terminal_intro",
+                    PlayerMovementScenePath
+                );
+
+                ShopDefinition integrationShop = ShopDatabase.FromJson("""
+                    {
+                      "id": "integration_shop",
+                      "name": "Integration Shop",
+                      "items": [{ "itemId": "item_a", "price": 10, "stock": 5 }],
+                      "buybackPrices": []
+                    }
+                    """);
+                originalShopState.GetOrInitializeStock(integrationShop);
+                originalShopState.DecrementStock(integrationShop, "item_a", 2);
 
                 ChangeScene(sceneTree, PlayerMovementScenePath);
                 await WaitForFrames(sceneTree, 2);
@@ -84,6 +110,12 @@ namespace RPG2D.Testing
                     originalSession,
                     originalPlayerData,
                     originalItemDatabase,
+                    "PlayerMovementTest"
+                );
+                VerifyTerminalDialogue(
+                    sceneTree,
+                    "Terminal",
+                    "player_movement_terminal",
                     "PlayerMovementTest"
                 );
 
@@ -119,11 +151,28 @@ namespace RPG2D.Testing
                     sessionHost.Session.WorldClock,
                     "WorldClock after changing scenes"
                 );
+                AssertSame(
+                    originalShopState,
+                    sessionHost.Session.ShopState,
+                    "ShopState after changing scenes"
+                );
+                if (originalShopState.GetStock(integrationShop, "item_a") != 3)
+                {
+                    throw new InvalidOperationException(
+                        "Shop stock did not retain its remaining quantity after changing scenes."
+                    );
+                }
                 VerifySceneInjection(
                     sceneTree,
                     originalSession,
                     originalPlayerData,
                     originalItemDatabase,
+                    "TerminalInteractionTest"
+                );
+                VerifyTerminalDialogue(
+                    sceneTree,
+                    "YSort/Terminal",
+                    "terminal_intro",
                     "TerminalInteractionTest"
                 );
 
@@ -140,6 +189,70 @@ namespace RPG2D.Testing
             }
 
             sceneTree.Quit(exitCode);
+        }
+
+        private static void VerifyTerminalDialogue(
+            SceneTree sceneTree,
+            string terminalPath,
+            string expectedDialogueId,
+            string sceneName
+        )
+        {
+            if (sceneTree.CurrentScene == null)
+            {
+                throw new InvalidOperationException(
+                    $"{sceneName} has no active scene root."
+                );
+            }
+
+            DialogueInteractableController terminal =
+                sceneTree.CurrentScene.GetNode<DialogueInteractableController>(terminalPath);
+            if (!string.Equals(
+                terminal.DialogueId,
+                expectedDialogueId,
+                StringComparison.OrdinalIgnoreCase
+            ))
+            {
+                throw new InvalidOperationException(
+                    $"{sceneName} Terminal should use dialogue '{expectedDialogueId}', " +
+                    $"but uses '{terminal.DialogueId}'."
+                );
+            }
+        }
+
+        private static void VerifySceneTransitionDialogue(
+            DialogueDatabase dialogueDatabase,
+            string dialogueId,
+            string expectedScenePath
+        )
+        {
+            if (!dialogueDatabase.TryGetDialogue(dialogueId, out DialogueDefinition dialogue))
+            {
+                throw new InvalidOperationException(
+                    $"Dialogue '{dialogueId}' was not loaded."
+                );
+            }
+
+            foreach (DialogueChoiceDefinition choice in dialogue.Choices)
+            {
+                if (string.Equals(
+                        choice.Action,
+                        "changeScene",
+                        StringComparison.OrdinalIgnoreCase
+                    ) &&
+                    string.Equals(
+                        choice.ScenePath,
+                        expectedScenePath,
+                        StringComparison.OrdinalIgnoreCase
+                    ))
+                {
+                    return;
+                }
+            }
+
+            throw new InvalidOperationException(
+                $"Dialogue '{dialogueId}' does not provide a changeScene choice to '{expectedScenePath}'."
+            );
         }
 
         private static void ChangeScene(SceneTree sceneTree, string scenePath)

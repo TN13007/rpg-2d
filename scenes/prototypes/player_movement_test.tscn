@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/bootstrap/GameplaySceneRoot.cs" id="2_gameplay_root"]
+[ext_resource type="PackedScene" path="res://scenes/world/interactables/terminal.tscn" id="3_terminal"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal_wall"]
 size = Vector2(660, 20)
@@ -67,3 +68,7 @@ color = Color(0.32, 0.35, 0.33, 1)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(0, 0)
+
+[node name="Terminal" parent="." instance=ExtResource("3_terminal")]
+position = Vector2(120, 0)
+DialogueId = "player_movement_terminal"

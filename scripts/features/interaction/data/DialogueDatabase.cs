@@ -147,6 +147,15 @@ namespace RPG2D.Features.Interaction.Data
                     );
                     return false;
                 }
+
+                if (string.Equals(choice.Action, "changeScene", StringComparison.OrdinalIgnoreCase) &&
+                    !DialogueChoiceDefinition.IsSupportedScenePath(choice.ScenePath))
+                {
+                    GD.PushWarning(
+                        $"Skipping dialogue '{dialogue.Id}' in '{path}': changeScene choices need a res:// .tscn scenePath."
+                    );
+                    return false;
+                }
             }
 
             return true;

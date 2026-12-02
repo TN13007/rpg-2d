@@ -58,7 +58,8 @@ namespace RPG2D.Testing
                 player.GetNode<PlayerInteractionController>("PlayerInteractionController");
             interactionController.Configure(
                 sessionHost.Session.PlayerData,
-                sessionHost.Session.ItemDatabase
+                sessionHost.Session.ItemDatabase,
+                sessionHost.Session.ShopState
             );
 
             Vector2 initialPosition = player.GlobalPosition;

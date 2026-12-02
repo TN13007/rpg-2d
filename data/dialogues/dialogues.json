@@ -26,9 +26,25 @@
           "text": "Cửa hàng",
           "nextDialogueId": "shop_menu"
         },
-        { "id": "choice_5", "text": "Lựa chọn 5" },
-        { "id": "choice_6", "text": "Lựa chọn 6" },
-        { "id": "leave", "text": "Leave", "closesInteraction": true }
+        {
+          "id": "choice_5",
+          "text": "Lựa chọn 5"
+        },
+        {
+          "id": "choice_6",
+          "text": "Lựa chọn 6"
+        },
+        {
+          "id": "switch_to_player_movement_test",
+          "text": "Chuyển sang Player Movement Test",
+          "action": "changeScene",
+          "scenePath": "res://scenes/prototypes/player_movement_test.tscn"
+        },
+        {
+          "id": "leave",
+          "text": "Leave",
+          "closesInteraction": true
+        }
       ]
     },
     {
@@ -146,6 +162,24 @@
       "message": "Chính xác! 1 + 1 = 2.",
       "choices": [],
       "nextDialogueId": "terminal_intro"
+    },
+    {
+      "id": "player_movement_terminal",
+      "title": "Prototype Terminal",
+      "message": "Chuyển sang màn hình kiểm thử tương tác Terminal và NPC?",
+      "choices": [
+        {
+          "id": "switch_to_terminal_interaction_test",
+          "text": "Mở Terminal Interaction Test",
+          "action": "changeScene",
+          "scenePath": "res://scenes/prototypes/terminal_interaction_test.tscn"
+        },
+        {
+          "id": "leave",
+          "text": "Để sau",
+          "closesInteraction": true
+        }
+      ]
     }
   ]
 }

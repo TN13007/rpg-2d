@@ -17,6 +17,17 @@ namespace RPG2D.Features.Interaction.Data
         [JsonPropertyName("shopMode")]
         public string ShopMode { get; set; } = string.Empty;
 
+        [JsonPropertyName("scenePath")]
+        public string ScenePath { get; set; } = string.Empty;
+
+        public static bool IsSupportedScenePath(string scenePath)
+        {
+            return !string.IsNullOrWhiteSpace(scenePath) &&
+                scenePath.StartsWith("res://", StringComparison.OrdinalIgnoreCase) &&
+                scenePath.EndsWith(".tscn", StringComparison.OrdinalIgnoreCase) &&
+                !scenePath.Contains("..", StringComparison.Ordinal);
+        }
+
         public static bool IsSupportedShopMode(string shopMode)
         {
             return string.Equals(shopMode, "Buying", StringComparison.OrdinalIgnoreCase) ||

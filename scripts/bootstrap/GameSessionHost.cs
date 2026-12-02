@@ -1,6 +1,7 @@
 using Godot;
 using RPG2D.Core;
 using RPG2D.Features.PlayerData;
+using RPG2D.Features.Shop;
 
 namespace RPG2D.Bootstrap
 {
@@ -17,10 +18,14 @@ namespace RPG2D.Bootstrap
             ItemDatabase itemDatabase = ItemDatabase.Load();
             PlayerData playerData = PlayerDataDatabase.Load(itemDatabase);
 
+            ShopState shopState = new();
+            shopState.WarningRaised += warning => GD.PushWarning(warning);
+
             Session = new GameSession(
                 itemDatabase,
                 playerData,
-                new WorldClock()
+                new WorldClock(),
+                shopState
             );
         }
     }

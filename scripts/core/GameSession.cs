@@ -1,5 +1,6 @@
 using System;
 using RPG2D.Features.PlayerData;
+using RPG2D.Features.Shop;
 using PlayerDataState = RPG2D.Features.PlayerData.PlayerData;
 
 namespace RPG2D.Core
@@ -13,16 +14,19 @@ namespace RPG2D.Core
         public GameSession(
             ItemDatabase itemDatabase,
             PlayerDataState playerData,
-            WorldClock worldClock
+            WorldClock worldClock,
+            ShopState shopState
         )
         {
             ItemDatabase = itemDatabase ?? throw new ArgumentNullException(nameof(itemDatabase));
             PlayerData = playerData ?? throw new ArgumentNullException(nameof(playerData));
             WorldClock = worldClock ?? throw new ArgumentNullException(nameof(worldClock));
+            ShopState = shopState ?? throw new ArgumentNullException(nameof(shopState));
         }
 
         public ItemDatabase ItemDatabase { get; }
         public PlayerDataState PlayerData { get; }
         public WorldClock WorldClock { get; }
+        public ShopState ShopState { get; }
     }
 }

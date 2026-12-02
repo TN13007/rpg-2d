@@ -111,6 +111,10 @@ For changes to forward-facing interaction detection, use `scenes/prototypes/term
 
 A successful scene import or C# build does not prove these spatial collision behaviors; record manual results separately from CI.
 
+## ShopState stock and transaction tests
+
+The Shop unit tests verify that runtime stock is initialized from authored defaults once per stable ShopId, retained across ShopData/ShopController reopen, and isolated between different shop IDs. Definition reconciliation preserves existing quantities, initializes newly authored item IDs, tombstones removed ItemIds so an already-open ShopData cannot revive or sell them, and only re-enables an intentionally reintroduced ItemId through full-catalog reconciliation. It also clamps stock when an authored maximum decreases and reports removed shop/item IDs through diagnostics. Reconciliation validates the complete incoming catalog before mutating current state, and a ShopId removed by full-catalog reconciliation is treated as empty stock when an old definition is accessed, preventing even an already-open ShopData from completing a purchase; the ID is re-enabled only when explicitly reintroduced by a later full catalog. Purchase tests cover zero stock, insufficient currency, missing item definitions and inventory rejection; every failed purchase leaves PlayerData and runtime stock unchanged. Successful purchases decrement stock exactly once after PlayerData accepts the transaction. Tests also cover case-insensitive stable IDs and ensure authored ShopDefinition stock is never modified.
+
 ## Test quality
 - Tests must be deterministic and independent of wall-clock time, network and machine-specific paths unless explicitly testing that dependency.
 - Avoid arbitrary sleeps; use controlled inputs or synchronization.
@@ -119,3 +123,7 @@ A successful scene import or C# build does not prove these spatial collision beh
 - Keep test data small and representative.
 - Update tests when behavior contracts change; do not weaken assertions just to make CI green.
 - If a behavior cannot be automated reliably, state why and provide a reproducible manual procedure in the PR.
+
+## Prototype test-scene navigation
+
+Both prototype gameplay scenes provide a reciprocal Terminal route so the player can move between the focused movement test and the interaction test without restarting the project. The PlayerMovementTest scene contains a Terminal whose dialogue offers the TerminalInteractionTest scene; the Terminal in TerminalInteractionTest offers the return route to PlayerMovementTest. Dialogue choices use the validated changeScene action with a project-local res:// scene path. The GameSession integration runner validates that both dialogue routes are loaded, point to the expected scenes, and are assigned to the Terminal node in each scene. This checks authored route configuration, not physical interaction or UI usability; manually approach each Terminal, press E, select the route and verify that the destination scene loads.
