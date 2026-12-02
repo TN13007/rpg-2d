@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using RPG2D.Features.Exploration;
 using RPG2D.Features.PlayerData;
 using PlayerDataState = RPG2D.Features.PlayerData.PlayerData;
 
@@ -13,6 +14,8 @@ namespace RPG2D.Features.Shop
         private ItemDatabase? _itemDatabase;
         private ShopInteractionUI _shopUi = null!;
         private ShopData? _shopData;
+        private ControlLock? _controlLock;
+        private IDisposable? _shopLockToken;
 
         public bool IsOpen => _shopData != null && _shopUi.IsShopVisible;
 
@@ -26,15 +29,20 @@ namespace RPG2D.Features.Shop
             _shopUi.CurrencyDecreaseRequested += () => AdjustCurrency(false);
         }
 
-        public void Configure(PlayerDataState playerData, ItemDatabase itemDatabase)
+        public void Configure(
+            PlayerDataState playerData,
+            ItemDatabase itemDatabase,
+            ControlLock controlLock
+        )
         {
             _playerData = playerData;
             _itemDatabase = itemDatabase;
+            _controlLock = controlLock ?? throw new ArgumentNullException(nameof(controlLock));
         }
 
         public bool Open(ShopMode mode)
         {
-            if (_playerData == null || _itemDatabase == null)
+            if (_playerData == null || _itemDatabase == null || _controlLock == null)
             {
                 GD.PushError("ShopController must be configured before opening.");
                 return false;
@@ -48,6 +56,7 @@ namespace RPG2D.Features.Shop
             }
 
             _shopData = new ShopData(shop, _playerData, _itemDatabase, mode);
+            _shopLockToken = _controlLock.Acquire(LockOwners.Shop);
             RefreshUI();
             return true;
         }
@@ -56,6 +65,13 @@ namespace RPG2D.Features.Shop
         {
             _shopData = null;
             _shopUi.HideShop();
+            _shopLockToken?.Dispose();
+            _shopLockToken = null;
+        }
+
+        public override void _ExitTree()
+        {
+            Close();
         }
 
         public void HandleInput()
