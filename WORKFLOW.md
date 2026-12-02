@@ -33,8 +33,10 @@ Validate one complete player journey before expanding the system set. Design dir
 - Issue [#6 — asset import and controllable player scene](https://github.com/TN13007/rpg-2d/issues/6) is closed as completed.
 - PR [#28 — typed item hierarchy](https://github.com/TN13007/rpg-2d/pull/28) is merged into `main`.
 - PR [#24 — Shop purchase flow](https://github.com/TN13007/rpg-2d/pull/24) is merged. The Shop transaction flow is now part of `main`.
-- PR [#30 — Shop UI redesign](https://github.com/TN13007/rpg-2d/pull/30) is merged. The Shop transaction screen has a clearer visual hierarchy; its mode selector is being moved into Dialogue by Issue [#31 — Shop dialogue modes](https://github.com/TN13007/rpg-2d/issues/31).
+- PR [#30 — Shop UI redesign](https://github.com/TN13007/rpg-2d/pull/30) and PR [#31 — dialogue-driven Shop modes](https://github.com/TN13007/rpg-2d/pull/31) are merged. Shop Buy/Sell mode selection now belongs to the shared Dialogue graph.
 - PR [#38 — RPG2D architecture audit](https://github.com/TN13007/rpg-2d/pull/38) is merged. The current architecture baseline and recommended implementation sequence are documented in [Architecture Audit](Docs/Architecture/ArchitectureAudit.md).
+- PR [#41 — mandatory post-merge documentation sync](https://github.com/TN13007/rpg-2d/pull/41) is merged. Every merge now requires a documentation synchronization pass before dependent implementation work continues.
+- Draft PR [#32 — first reusable NPC interaction](https://github.com/TN13007/rpg-2d/pull/32) proposes a reusable front-facing interaction contract for NPCs and Terminals; it is not part of `main` until reviewed and merged.
 
 ## Agent-owned delivery protocol
 
@@ -108,9 +110,9 @@ Do not request manual testing merely to repeat assertions already proven by reli
 
 ## Current handoff
 
-**Current delivery:** Issue [#31 — Shop dialogue modes](https://github.com/TN13007/rpg-2d/issues/31) is being implemented on `feat/issue-31-shop-dialogue-modes`. PR #30 and the Shop transaction flow are merged.
+**Current delivery:** Issue [#18 — first reusable NPC interaction](https://github.com/TN13007/rpg-2d/issues/18) is proposed in Draft [PR #32](https://github.com/TN13007/rpg-2d/pull/32) on `feat/issue-18-first-npc`. The branch is synchronized with `main`, including PR #44. GitHub Actions run [#438](https://github.com/TN13007/rpg-2d/actions/runs/46915713153) passed on implementation commit `8f7c93a8cfed53d1d0b4c5e307c4ede480b8c4e2`. The remaining owner gate is the in-engine NPC occlusion and interaction regression playtest; headless CI does not verify those player-facing physics interactions.
 
-**Next action:** route the Buy/Sell choice through the shared Dialogue graph, keep Shop UI mode-specific, synchronize the dialogue modding and Shop contracts, and validate the new PR. The repository owner retains merge authority.
+**Next action:** owner playtest the front-facing NPC/Terminal interaction, including wall occlusion, direction filtering, NPC dialogue close behavior, Terminal cancellation, and Shop Buy/Sell regression. Once the playtest passes, mark PR #32 ready for review and merge only with repository-owner approval. Then proceed to [Issue #33 — attend a scheduled class from the player's assigned seat](https://github.com/TN13007/rpg-2d/issues/33).
 
 ## Learning evidence
 
