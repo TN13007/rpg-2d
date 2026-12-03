@@ -317,8 +317,8 @@ namespace RPG2D.Testing
             StudySeatController otherSeat =
                 sceneTree.CurrentScene.GetNode<StudySeatController>("OtherSeat");
 
-            if (!string.Equals(assignedSeat.SeatId, "seat_ari", StringComparison.OrdinalIgnoreCase) ||
-                !string.Equals(otherSeat.SeatId, "seat_other", StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(assignedSeat.InteractableId, "seat_ari", StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(otherSeat.InteractableId, "seat_other", StringComparison.OrdinalIgnoreCase))
             {
                 throw new InvalidOperationException(
                     "ClassroomStudyTest must contain the assigned and non-assigned seat IDs."

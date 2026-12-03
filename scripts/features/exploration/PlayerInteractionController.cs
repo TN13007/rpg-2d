@@ -504,18 +504,29 @@ namespace RPG2D.Features.Exploration
 
         private void StartStudySession(DialogueChoiceDefinition choice)
         {
-            if (_currentInteractable is not StudySeatController seat)
+            if (_currentInteractable == null ||
+                string.IsNullOrWhiteSpace(_currentInteractable.InteractableId))
             {
-                _interactionUi.SetFeedback("Không tìm thấy chỗ ngồi hợp lệ.");
+                StudyStartResult missingSeat = _studySessionData.TryStart(
+                    null,
+                    null,
+                    _worldClock.MinuteOfDay,
+                    _playerController.ControlLock,
+                    string.Empty,
+                    string.Empty
+                );
+                PresentStudyStartResult(missingSeat, choice.ClassId, null);
                 return;
             }
+
+            string interactedSeatId = _currentInteractable.InteractableId;
 
             if (!_studyClassDatabase.TryGetClass(choice.ClassId, out StudyClassDefinition classDefinition) ||
                 !_studyClassDatabase.TryGetContent(classDefinition.ContentId, out StudyContentDefinition content))
             {
                 StudyStartResult missingConfiguration = _studySessionData.TryStart(
                     null,
-                    seat.SeatId,
+                    interactedSeatId,
                     _worldClock.MinuteOfDay,
                     _playerController.ControlLock,
                     string.Empty,
@@ -527,7 +538,7 @@ namespace RPG2D.Features.Exploration
 
             StudyStartResult result = _studySessionData.TryStart(
                 classDefinition,
-                seat.SeatId,
+                interactedSeatId,
                 _worldClock.MinuteOfDay,
                 _playerController.ControlLock,
                 content.Title,

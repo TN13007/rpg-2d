@@ -16,7 +16,7 @@ namespace RPG2D.Features.Study
         private const string ClassesPath = "res://data/study/classes.json";
         private const string ContentsPath = "res://data/study/study_contents.json";
 
-        private static readonly JsonSerializerOptions JsonOptions = new()
+        private static readonly JsonSerializerOptions _jsonOptions = new()
         {
             PropertyNameCaseInsensitive = true
         };
@@ -218,7 +218,7 @@ namespace RPG2D.Features.Study
         {
             try
             {
-                return JsonSerializer.Deserialize<T>(json, JsonOptions);
+                return JsonSerializer.Deserialize<T>(json, _jsonOptions);
             }
             catch (JsonException exception)
             {
@@ -243,11 +243,14 @@ namespace RPG2D.Features.Study
 
         private static void CollectSeatIds(Node node, HashSet<string> seatIds)
         {
-            if (node is StudySeatController seat && !string.IsNullOrWhiteSpace(seat.SeatId))
+            if (node is StudySeatController seat &&
+                !string.IsNullOrWhiteSpace(seat.InteractableId))
             {
-                if (!seatIds.Add(seat.SeatId))
+                if (!seatIds.Add(seat.InteractableId))
                 {
-                    GD.PushError($"Duplicate StudySeatController SeatId '{seat.SeatId}'.");
+                    GD.PushError(
+                        $"Duplicate StudySeatController InteractableId '{seat.InteractableId}'."
+                    );
                 }
             }
 

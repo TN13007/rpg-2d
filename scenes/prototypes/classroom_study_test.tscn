@@ -58,11 +58,11 @@ position = Vector2(-130, 0)
 
 [node name="AssignedSeat" parent="." instance=ExtResource("2_study_seat")]
 position = Vector2(0, 0)
-SeatId = "seat_ari"
+InteractableId = "seat_ari"
 
 [node name="OtherSeat" parent="." instance=ExtResource("2_study_seat")]
 position = Vector2(80, 0)
-SeatId = "seat_other"
+InteractableId = "seat_other"
 
 [node name="Terminal" parent="." instance=ExtResource("3_terminal")]
 position = Vector2(230, 0)

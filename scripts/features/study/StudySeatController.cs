@@ -8,7 +8,5 @@ namespace RPG2D.Features.Study
     /// </summary>
     public partial class StudySeatController : DialogueInteractableController
     {
-        [Export]
-        public string SeatId { get; set; } = string.Empty;
     }
 }
