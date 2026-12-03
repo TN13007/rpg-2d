@@ -1,0 +1,302 @@
+[gd_scene format=3 load_steps=2]
+
+[ext_resource type="Script" path="res://scripts/testing/CharacterCompositionSpikeController.cs" id="1_controller"]
+
+[node name="CharacterCompositionSpike" type="Node2D"]
+script = ExtResource("1_controller")
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+z_index = -20
+polygon = PackedVector2Array(-576, -324, 576, -324, 576, 324, -576, 324)
+color = Color(0.055, 0.07, 0.09, 1)
+
+[node name="LayeredPanel" type="Polygon2D" parent="."]
+z_index = -10
+polygon = PackedVector2Array(-548, -250, -8, -250, -8, 250, -548, 250)
+color = Color(0.105, 0.145, 0.16, 1)
+
+[node name="RiggedPanel" type="Polygon2D" parent="."]
+z_index = -10
+polygon = PackedVector2Array(8, -250, 548, -250, 548, 250, 8, 250)
+color = Color(0.12, 0.13, 0.18, 1)
+
+[node name="LayeredTitle" type="Label" parent="."]
+position = Vector2(-530, -238)
+size = Vector2(510, 28)
+theme_override_colors/font_color = Color(0.76, 0.91, 0.89, 1)
+theme_override_font_sizes/font_size = 18
+text = "01  CUTOUT LAYERS / TWO ADULT ACTORS"
+
+[node name="LayeredSubtitle" type="Label" parent="."]
+position = Vector2(-530, -207)
+size = Vector2(510, 24)
+theme_override_colors/font_color = Color(0.62, 0.72, 0.73, 1)
+text = "Independent body parts, anchors and explicit draw order"
+
+[node name="RigTitle" type="Label" parent="."]
+position = Vector2(28, -238)
+size = Vector2(510, 28)
+theme_override_colors/font_color = Color(0.82, 0.86, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "02  SKELETAL MESH / ONE ADULT ACTOR"
+
+[node name="RigSubtitle" type="Label" parent="."]
+position = Vector2(28, -207)
+size = Vector2(510, 24)
+theme_override_colors/font_color = Color(0.67, 0.72, 0.84, 1)
+text = "Polygon2D UVs and weighted Skeleton2D deformation"
+
+[node name="LayeredComposition" type="Node2D" parent="."]
+
+[node name="CharacterAAnchor" type="Node2D" parent="LayeredComposition"]
+position = Vector2(-315, 45)
+
+[node name="RearArmPivot" type="Node2D" parent="LayeredComposition/CharacterAAnchor"]
+position = Vector2(-15, -31)
+z_index = -1
+
+[node name="RearUpperArm" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor/RearArmPivot"]
+polygon = PackedVector2Array(-5, -2, 5, -2, 8, 19, 3, 27, -6, 22)
+color = Color(0.78, 0.56, 0.42, 1)
+
+[node name="RearElbowPivot" type="Node2D" parent="LayeredComposition/CharacterAAnchor/RearArmPivot"]
+position = Vector2(1, 22)
+
+[node name="RearLowerArm" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor/RearArmPivot/RearElbowPivot"]
+polygon = PackedVector2Array(-5, -2, 5, -2, 7, 18, 3, 27, -6, 22)
+color = Color(0.78, 0.56, 0.42, 1)
+
+[node name="LeftLeg" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor"]
+position = Vector2(-11, 14)
+polygon = PackedVector2Array(-6, 0, 6, 0, 8, 34, 5, 47, -6, 47, -8, 34)
+color = Color(0.16, 0.23, 0.30, 1)
+
+[node name="RightLeg" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor"]
+position = Vector2(7, 14)
+polygon = PackedVector2Array(-6, 0, 6, 0, 8, 34, 5, 47, -6, 47, -8, 34)
+color = Color(0.16, 0.23, 0.30, 1)
+
+[node name="Torso" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor"]
+polygon = PackedVector2Array(-21, -38, 16, -38, 23, -27, 21, 10, 14, 26, -14, 26, -22, 10, -24, -20)
+color = Color(0.22, 0.48, 0.52, 1)
+
+[node name="Head" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor"]
+position = Vector2(0, -54)
+polygon = PackedVector2Array(0, -16, 9, -13, 13, -5, 12, 6, 5, 14, -5, 14, -12, 6, -13, -5, -9, -13)
+color = Color(0.78, 0.56, 0.42, 1)
+
+[node name="Hair" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor"]
+position = Vector2(0, -54)
+polygon = PackedVector2Array(-14, -3, -13, -11, -8, -18, 6, -18, 13, -11, 13, -3, 7, -8, 2, -6, -4, -8, -10, -3)
+color = Color(0.16, 0.12, 0.13, 1)
+
+[node name="FrontArmPivot" type="Node2D" parent="LayeredComposition/CharacterAAnchor"]
+position = Vector2(14, -31)
+z_index = 1
+
+[node name="FrontUpperArm" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor/FrontArmPivot"]
+polygon = PackedVector2Array(-5, -2, 5, -2, 8, 19, 3, 27, -6, 22)
+color = Color(0.78, 0.56, 0.42, 1)
+
+[node name="FrontElbowPivot" type="Node2D" parent="LayeredComposition/CharacterAAnchor/FrontArmPivot"]
+position = Vector2(1, 22)
+
+[node name="FrontLowerArm" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor/FrontArmPivot/FrontElbowPivot"]
+polygon = PackedVector2Array(-5, -2, 5, -2, 7, 18, 3, 27, -6, 22)
+color = Color(0.78, 0.56, 0.42, 1)
+
+[node name="CharacterBAnchor" type="Node2D" parent="LayeredComposition"]
+position = Vector2(-250, 45)
+scale = Vector2(-1, 1)
+
+[node name="RearArmPivot" type="Node2D" parent="LayeredComposition/CharacterBAnchor"]
+position = Vector2(-15, -31)
+z_index = -1
+
+[node name="RearUpperArm" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor/RearArmPivot"]
+polygon = PackedVector2Array(-5, -2, 5, -2, 8, 19, 3, 27, -6, 22)
+color = Color(0.66, 0.45, 0.34, 1)
+
+[node name="RearElbowPivot" type="Node2D" parent="LayeredComposition/CharacterBAnchor/RearArmPivot"]
+position = Vector2(1, 22)
+
+[node name="RearLowerArm" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor/RearArmPivot/RearElbowPivot"]
+polygon = PackedVector2Array(-5, -2, 5, -2, 7, 18, 3, 27, -6, 22)
+color = Color(0.66, 0.45, 0.34, 1)
+
+[node name="LeftLeg" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor"]
+position = Vector2(-11, 14)
+polygon = PackedVector2Array(-6, 0, 6, 0, 8, 34, 5, 47, -6, 47, -8, 34)
+color = Color(0.24, 0.23, 0.28, 1)
+
+[node name="RightLeg" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor"]
+position = Vector2(7, 14)
+polygon = PackedVector2Array(-6, 0, 6, 0, 8, 34, 5, 47, -6, 47, -8, 34)
+color = Color(0.24, 0.23, 0.28, 1)
+
+[node name="Torso" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor"]
+polygon = PackedVector2Array(-21, -38, 16, -38, 23, -27, 21, 10, 14, 26, -14, 26, -22, 10, -24, -20)
+color = Color(0.64, 0.34, 0.27, 1)
+
+[node name="Head" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor"]
+position = Vector2(0, -54)
+polygon = PackedVector2Array(0, -16, 9, -13, 13, -5, 12, 6, 5, 14, -5, 14, -12, 6, -13, -5, -9, -13)
+color = Color(0.66, 0.45, 0.34, 1)
+
+[node name="Hair" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor"]
+position = Vector2(0, -54)
+polygon = PackedVector2Array(-14, -3, -13, -11, -8, -18, 6, -18, 13, -11, 13, -3, 7, -8, 2, -6, -4, -8, -10, -3)
+color = Color(0.12, 0.13, 0.17, 1)
+
+[node name="FrontArmPivot" type="Node2D" parent="LayeredComposition/CharacterBAnchor"]
+position = Vector2(14, -31)
+z_index = 1
+
+[node name="FrontUpperArm" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor/FrontArmPivot"]
+polygon = PackedVector2Array(-5, -2, 5, -2, 8, 19, 3, 27, -6, 22)
+color = Color(0.66, 0.45, 0.34, 1)
+
+[node name="FrontElbowPivot" type="Node2D" parent="LayeredComposition/CharacterBAnchor/FrontArmPivot"]
+position = Vector2(1, 22)
+
+[node name="FrontLowerArm" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor/FrontArmPivot/FrontElbowPivot"]
+polygon = PackedVector2Array(-5, -2, 5, -2, 7, 18, 3, 27, -6, 22)
+color = Color(0.66, 0.45, 0.34, 1)
+
+[node name="ActorALabel" type="Label" parent="."]
+position = Vector2(-400, 150)
+size = Vector2(140, 22)
+theme_override_colors/font_color = Color(0.8, 0.88, 0.88, 1)
+horizontal_alignment = 1
+text = "ADULT A"
+
+[node name="ActorBLabel" type="Label" parent="."]
+position = Vector2(-300, 150)
+size = Vector2(140, 22)
+theme_override_colors/font_color = Color(0.8, 0.88, 0.88, 1)
+horizontal_alignment = 1
+text = "ADULT B"
+
+[node name="LayeredNotes" type="Label" parent="."]
+position = Vector2(-530, 194)
+size = Vector2(510, 30)
+theme_override_colors/font_color = Color(0.65, 0.77, 0.78, 1)
+text = "Separate arms / torso / legs; both anchors remain independently placeable."
+
+[node name="RiggedComposition" type="Node2D" parent="."]
+
+[node name="RigAnchor" type="Node2D" parent="RiggedComposition"]
+position = Vector2(275, 54)
+
+[node name="RigBackArm" type="Polygon2D" parent="RiggedComposition/RigAnchor"]
+position = Vector2(-16, -31)
+z_index = -1
+polygon = PackedVector2Array(-5, -2, 5, -2, 8, 20, 3, 28, -6, 22, -9, 8)
+color = Color(0.78, 0.56, 0.42, 1)
+
+[node name="RigHead" type="Polygon2D" parent="RiggedComposition/RigAnchor"]
+position = Vector2(0, -60)
+polygon = PackedVector2Array(0, -16, 9, -13, 13, -5, 12, 6, 5, 14, -5, 14, -12, 6, -13, -5, -9, -13)
+color = Color(0.78, 0.56, 0.42, 1)
+
+[node name="RigHair" type="Polygon2D" parent="RiggedComposition/RigAnchor"]
+position = Vector2(0, -60)
+polygon = PackedVector2Array(-14, -3, -13, -11, -8, -18, 6, -18, 13, -11, 13, -3, 7, -8, 2, -6, -4, -8, -10, -3)
+color = Color(0.16, 0.12, 0.13, 1)
+
+[node name="Skeleton2D" type="Skeleton2D" parent="RiggedComposition/RigAnchor"]
+
+[node name="RootBone" type="Bone2D" parent="RiggedComposition/RigAnchor/Skeleton2D"]
+rest = Transform2D(1, 0, 0, 1, 0, 0)
+
+[node name="SpineBone" type="Bone2D" parent="RiggedComposition/RigAnchor/Skeleton2D/RootBone"]
+position = Vector2(0, -18)
+rest = Transform2D(1, 0, 0, 1, 0, -18)
+
+[node name="ShoulderBone" type="Bone2D" parent="RiggedComposition/RigAnchor/Skeleton2D/RootBone/SpineBone"]
+position = Vector2(16, -12)
+rest = Transform2D(1, 0, 0, 1, 16, -12)
+
+[node name="ElbowBone" type="Bone2D" parent="RiggedComposition/RigAnchor/Skeleton2D/RootBone/SpineBone/ShoulderBone"]
+position = Vector2(20, 5)
+rest = Transform2D(1, 0, 0, 1, 20, 5)
+
+[node name="WristBone" type="Bone2D" parent="RiggedComposition/RigAnchor/Skeleton2D/RootBone/SpineBone/ShoulderBone/ElbowBone"]
+position = Vector2(16, 0)
+rest = Transform2D(1, 0, 0, 1, 16, 0)
+
+[node name="HipBone" type="Bone2D" parent="RiggedComposition/RigAnchor/Skeleton2D/RootBone"]
+position = Vector2(0, 18)
+rest = Transform2D(1, 0, 0, 1, 0, 18)
+
+[node name="KneeBone" type="Bone2D" parent="RiggedComposition/RigAnchor/Skeleton2D/RootBone/HipBone"]
+position = Vector2(0, 24)
+rest = Transform2D(1, 0, 0, 1, 0, 24)
+
+[node name="UpperLeg" type="Polygon2D" parent="RiggedComposition/RigAnchor/Skeleton2D/RootBone/HipBone"]
+position = Vector2(-8, 0)
+polygon = PackedVector2Array(-6, 0, 6, 0, 8, 22, 5, 28, -5, 28, -8, 22)
+color = Color(0.16, 0.23, 0.30, 1)
+
+[node name="LowerLeg" type="Polygon2D" parent="RiggedComposition/RigAnchor/Skeleton2D/RootBone/HipBone/KneeBone"]
+position = Vector2(-8, 0)
+polygon = PackedVector2Array(-5, 0, 5, 0, 7, 19, 4, 26, -5, 26, -7, 19)
+color = Color(0.16, 0.23, 0.30, 1)
+
+[node name="RigBodyMesh" type="Polygon2D" parent="RiggedComposition/RigAnchor"]
+z_index = 1
+polygon = PackedVector2Array(
+    -18, -42, 16, -42, 22, -31, 40, -24, 50, -22, 59, -13,
+    57, -5, 49, 0, 42, -6, 22, -18, 18, 24, -18, 24,
+    -3, -16, 7, 5, 17, -25, 36, -12, 50, -11
+)
+uv = PackedVector2Array(
+    -18, -42, 16, -42, 22, -31, 40, -24, 50, -22, 59, -13,
+    57, -5, 49, 0, 42, -6, 22, -18, 18, 24, -18, 24,
+    -3, -16, 7, 5, 17, -25, 36, -12, 50, -11
+)
+polygons = [
+    PackedInt32Array(0, 1, 12),
+    PackedInt32Array(1, 14, 12),
+    PackedInt32Array(1, 2, 14),
+    PackedInt32Array(2, 9, 14),
+    PackedInt32Array(9, 10, 13),
+    PackedInt32Array(9, 14, 13),
+    PackedInt32Array(14, 12, 13),
+    PackedInt32Array(12, 0, 13),
+    PackedInt32Array(0, 11, 13),
+    PackedInt32Array(11, 10, 13),
+    PackedInt32Array(2, 3, 15),
+    PackedInt32Array(3, 4, 15),
+    PackedInt32Array(4, 5, 16),
+    PackedInt32Array(5, 6, 16),
+    PackedInt32Array(6, 7, 16),
+    PackedInt32Array(7, 8, 16),
+    PackedInt32Array(8, 9, 15),
+    PackedInt32Array(9, 14, 15),
+    PackedInt32Array(14, 2, 15),
+    PackedInt32Array(15, 4, 16),
+    PackedInt32Array(15, 16, 8),
+    PackedInt32Array(8, 15, 14)
+]
+color = Color(0.24, 0.48, 0.56, 1)
+antialiased = true
+
+[node name="RigNotes" type="Label" parent="."]
+position = Vector2(28, 194)
+size = Vector2(510, 42)
+theme_override_colors/font_color = Color(0.69, 0.76, 0.87, 1)
+text = "17 vertices / 22 triangles; torso-arm mesh weights spine, shoulder and elbow."
+
+[node name="StatusLabel" type="Label" parent="."]
+position = Vector2(-530, 258)
+size = Vector2(1060, 26)
+theme_override_colors/font_color = Color(0.92, 0.94, 0.96, 1)
+theme_override_font_sizes/font_size = 16
+text = "Ready"
+
+[node name="ControlsLabel" type="Label" parent="."]
+position = Vector2(-530, 286)
+size = Vector2(1060, 24)
+theme_override_colors/font_color = Color(0.66, 0.72, 0.76, 1)
+text = "Q: cutout pose    E: skeleton pose    F: swap foreground actor    R: reset"

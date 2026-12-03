@@ -83,7 +83,7 @@ RPG-2D/
 | `scenes/` | Godot scenes grouped by player-facing feature or composition role. |
 | `scripts/bootstrap/` | Persistent `GameSessionHost` autoload and per-scene dependency composition. |
 | `scripts/core/` | Plain C# runtime context and deterministic time domain objects. |
-| `scripts/testing/` | Godot runtime integration harnesses used by automated verification. |
+| `scripts/testing/` | Godot runtime integration harnesses and isolated prototype test-scene drivers. |
 | `scripts/features/` | Feature-owned gameplay and presentation code, grouped by domain. |
 | `scripts/features/shop/` | Shop definitions, transaction coordination, UI and session-stock rules. `ShopState` owns mutable stock; authored `ShopDefinition` values remain defaults. |
 | `scripts/features/exploration/` | Player movement, animation, player-side interaction orchestration and the Player-owned `ControlLock` contract. |
