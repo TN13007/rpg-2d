@@ -5,6 +5,11 @@
 [node name="CharacterCompositionSpike" type="Node2D"]
 script = ExtResource("1_controller")
 
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, 0)
+anchor_mode = 1
+enabled = true
+
 [node name="Backdrop" type="Polygon2D" parent="."]
 z_index = -20
 polygon = PackedVector2Array(-576, -324, 576, -324, 576, 324, -576, 324)

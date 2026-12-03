@@ -4,7 +4,7 @@
 
 ## Run the scene
 
-Open `scenes/prototypes/character_composition_spike.tscn` in Godot 4.7.2 .NET and run the current scene (F6). The project main scene is unchanged.
+Open `scenes/prototypes/character_composition_spike.tscn` in Godot 4.7.2 .NET and run the current scene (F6). A dedicated Camera2D is centered at the scene origin so the full comparison board is framed in the viewport. The project main scene is unchanged.
 
 | Key | Action |
 |---|---|
