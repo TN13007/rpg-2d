@@ -119,13 +119,32 @@ Do not request manual testing merely to repeat assertions already proven by reli
 
 ## Current handoff
 
-**Current delivery:** PR [#56 — session-scoped ShopState](https://github.com/TN13007/rpg-2d/pull/56) is merged into `main` at `96e2571`; Issue #47 is closed after automated verification and owner playtesting. The owner confirmed that Shop stock and the player's Inventory are retained through the tested scene flow. The merge was reviewed against the canonical architecture and testing documents; those documents already describe the session-owned stock, transaction behavior, integration coverage and reciprocal Terminal routes.
+**Current delivery:** Epic [#60 — adult character-driven scenario sandbox](https://github.com/TN13007/rpg-2d/issues/60) is the accepted product direction. Its first decomposition is created as focused Issues, ordered primarily by player journey:
 
-**Next task:** [#60 — deliver the first adult character-driven scenario sandbox](https://github.com/TN13007/rpg-2d/issues/60). Decompose the Epic into focused child Issues with independent player-facing outcomes. Start by resolving the visual-risk spike (static layered two-actor composition versus one `Skeleton2D` / `Bone2D` / `Polygon2D` sample), then define the minimal Character/Relationship state and the A/B journey dependencies. Reuse the completed foundations #18, #46, #47 and #48; review the exact current code before assigning implementation work. #49 (content references), #50 (typed flags) and #52 (Save/Load) remain relevant open dependencies and should be re-scoped only where the new durable state requires it.
+1. [#61 — visual composition and Polygon2D rig spike](https://github.com/TN13007/rpg-2d/issues/61)
+2. [#62 — adult CharacterProfile and runtime state](https://github.com/TN13007/rpg-2d/issues/62)
+3. [#63 — workday, preparation and rest](https://github.com/TN13007/rpg-2d/issues/63)
+4. [#64 — date locations and timed NPC pickup](https://github.com/TN13007/rpg-2d/issues/64)
+5. [#65 — relationship and context-aware NPC reactions](https://github.com/TN13007/rpg-2d/issues/65)
+6. [#66 — runtime OutfitState and layered appearance](https://github.com/TN13007/rpg-2d/issues/66)
+7. [#67 — preset and sandbox two-character Scenarios](https://github.com/TN13007/rpg-2d/issues/67)
+8. [#68 — date and park vertical-slice integration](https://github.com/TN13007/rpg-2d/issues/68)
 
-**Backlog reconciliation:** the old school-life Epic #45, classroom PR #33 and exploratory design PR #59 remain open as of this update. They are not the accepted product direction for the new slice. This update does not close or rewrite them; explicitly review whether to park, close or repurpose each before continuing school-specific work. Preserve completed generic foundations from #45, especially #46–#48.
+The visual spike is first because its evidence can change the Outfit and Scenario presentation design. Some work may proceed in parallel only where dependencies and data contracts are clear.
 
-**Repository cleanup:** Issue #47 is closed and Epic #45 reflects the completed foundation steps. The GitHub connection available for this task does not expose a branch-delete operation; remove the merged feature branch `feat/issue-47-session-shop-state` through GitHub's branch UI if it was not automatically deleted.
+**Supporting open Issues:** #17 Dialogue flow and #19 Shop interaction remain relevant and should be verified/reused rather than reimplemented. #49 content-reference validation, #50 typed flags, #51 typed operation outcomes and #52 versioned Save/Load remain relevant; #49/#50 now reference the new product direction, #51 no longer references the school-specific StudySession, and #52 is expanded to account for the durable Character, Relationship and Outfit state introduced by #60.
+
+**Temporarily on hold:**
+- [#45 — school-life foundation Epic](https://github.com/TN13007/rpg-2d/issues/45) is superseded as a product roadmap; completed generic foundations #46–#48 remain valid.
+- [#33 — assigned-seat classroom journey](https://github.com/TN13007/rpg-2d/pull/33) remains Draft and is marked On hold.
+- [#59 — school-life gameplay-loop exploration](https://github.com/TN13007/rpg-2d/pull/59) remains Draft and is marked On hold.
+- [#20 — Gift interaction](https://github.com/TN13007/rpg-2d/issues/20), [#21 — old interaction parent Epic](https://github.com/TN13007/rpg-2d/issues/21) and [#42 — multiple nearby NPC target-selection test](https://github.com/TN13007/rpg-2d/issues/42) are marked On hold because they are not required to prove the first A/B vertical slice.
+
+GitHub does not expose a native paused Issue state or an existing `on-hold` label in this repository. The deferred Issues therefore remain open with an explicit title/body status note; the two school PRs remain Draft. No history or completed foundation work was deleted.
+
+**Next task:** Start with [#61 — compare layered character composition with a Polygon2D rig](https://github.com/TN13007/rpg-2d/issues/61). Keep it as a bounded Godot 4.7.2 visual experiment. Its output is a documented recommendation, not a commitment to a universal skeleton pipeline. Then proceed through #62–#68, adjusting order when actual dependencies or visual evidence justify it. Do not create a generic Activity/Condition/Effect/Location/Event framework.
+
+**Previous foundation delivery:** PR [#56 — session-scoped ShopState](https://github.com/TN13007/rpg-2d/pull/56) is merged into `main` at `96e2571`; Issue #47 is closed after automated verification and owner playtesting. The owner confirmed Shop stock and player Inventory persist through the tested scene flow.
 
 ## Learning evidence
 
