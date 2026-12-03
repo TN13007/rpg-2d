@@ -128,7 +128,8 @@ Do not request manual testing merely to repeat assertions already proven by reli
 5. [#65 — relationship and context-aware NPC reactions](https://github.com/TN13007/rpg-2d/issues/65)
 6. [#66 — runtime OutfitState and layered appearance](https://github.com/TN13007/rpg-2d/issues/66)
 7. [#67 — preset and sandbox two-character Scenarios](https://github.com/TN13007/rpg-2d/issues/67)
-8. [#68 — date and park vertical-slice integration](https://github.com/TN13007/rpg-2d/issues/68)
+8. [#69 — compact in-session action and status UI](https://github.com/TN13007/rpg-2d/issues/69)
+9. [#68 — date and park vertical-slice integration](https://github.com/TN13007/rpg-2d/issues/68)
 
 The visual spike is first because its evidence can change the Outfit and Scenario presentation design. Some work may proceed in parallel only where dependencies and data contracts are clear.
 
