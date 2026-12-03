@@ -123,14 +123,14 @@ namespace RPG2D.Testing
             _rigBodyMesh.ClearBones();
 
             _rigBodyMesh.AddBone(
-                new NodePath("../Skeleton2D/RootBone/SpineBone"),
+                new NodePath("RootBone/SpineBone"),
                 CreateWeights(
                     1.0f, 1.0f, 0.35f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.15f,
                     0.35f, 1.0f, 1.0f, 1.0f, 1.0f, 0.35f, 0.0f, 0.0f
                 )
             );
             _rigBodyMesh.AddBone(
-                new NodePath("../Skeleton2D/RootBone/SpineBone/ShoulderBone"),
+                new NodePath("RootBone/SpineBone/ShoulderBone"),
                 CreateWeights(
                     0.0f, 0.0f, 0.65f, 0.90f, 0.65f, 0.20f, 0.0f, 0.20f, 0.75f,
                     0.65f, 0.0f, 0.0f, 0.0f, 0.0f, 0.65f, 0.90f, 0.65f
@@ -138,7 +138,7 @@ namespace RPG2D.Testing
             );
             _rigBodyMesh.AddBone(
                 new NodePath(
-                    "../Skeleton2D/RootBone/SpineBone/ShoulderBone/ElbowBone"
+                    "RootBone/SpineBone/ShoulderBone/ElbowBone"
                 ),
                 CreateWeights(
                     0.0f, 0.0f, 0.0f, 0.10f, 0.35f, 0.80f, 1.0f, 0.80f, 0.10f,
@@ -167,6 +167,23 @@ namespace RPG2D.Testing
                 {
                     throw new InvalidOperationException(
                         $"Rig bone {boneIndex} does not have one weight per mesh vertex."
+                    );
+                }
+            }
+
+            for (int vertexIndex = 0; vertexIndex < vertexCount; vertexIndex++)
+            {
+                float totalWeight = 0.0f;
+
+                for (int boneIndex = 0; boneIndex < _rigBodyMesh.GetBoneCount(); boneIndex++)
+                {
+                    totalWeight += _rigBodyMesh.GetBoneWeights(boneIndex)[vertexIndex];
+                }
+
+                if (Mathf.Abs(totalWeight - 1.0f) > 0.001f)
+                {
+                    throw new InvalidOperationException(
+                        $"Rig vertex {vertexIndex} has a total bone weight of {totalWeight}, not 1."
                     );
                 }
             }
