@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "classes": [
+    {
+      "id": "morning_class",
+      "startMinute": 480,
+      "endMinute": 540,
+      "assignedSeatId": "seat_ari",
+      "dialogueId": "study_seat_intro",
+      "contentId": "study_basics"
+    }
+  ]
+}

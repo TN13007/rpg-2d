@@ -115,6 +115,22 @@ A successful scene import or C# build does not prove these spatial collision beh
 
 The Shop unit tests verify that runtime stock is initialized from authored defaults once per stable ShopId, retained across ShopData/ShopController reopen, and isolated between different shop IDs. Definition reconciliation preserves existing quantities, initializes newly authored item IDs, tombstones removed ItemIds so an already-open ShopData cannot revive or sell them, and only re-enables an intentionally reintroduced ItemId through full-catalog reconciliation. It also clamps stock when an authored maximum decreases and reports removed shop/item IDs through diagnostics. Reconciliation validates the complete incoming catalog before mutating current state, and a ShopId removed by full-catalog reconciliation is treated as empty stock when an old definition is accessed, preventing even an already-open ShopData from completing a purchase; the ID is re-enabled only when explicitly reintroduced by a later full catalog. Purchase tests cover zero stock, insufficient currency, missing item definitions and inventory rejection; every failed purchase leaves PlayerData and runtime stock unchanged. Successful purchases decrement stock exactly once after PlayerData accepts the transaction. Tests also cover case-insensitive stable IDs and ensure authored ShopDefinition stock is never modified.
 
+## Study Session and classroom tests
+
+The .NET Study tests cover class-window validation and the half-open interval `[StartMinute, EndMinute)`, including the exact start/end boundaries, missing or wrong assigned seats, missing dialogue/content/seat references, one active session, re-entrant starts, cancellation, completion, token ownership and re-entry during the same class window.
+
+The GameSession scene integration runner also loads `scenes/prototypes/classroom_study_test.tscn`. It verifies that the authored class resolves against the scene's assigned and non-assigned seats, the dialogue's `startStudy` choice resolves to the class, and the same session dependencies are injected after the scene change.
+
+For the manual classroom journey:
+
+- From Terminal Interaction Test, open the Terminal and choose **Kiểm thử lớp học**.
+- Use F5 to advance to 07:30 (before class), F6 to 08:00 (exact start), F7 to 08:30 (during class), and F8 to 09:00 (exact end). These prototype-only controls call `WorldClock.Advance`; they do not run automatically.
+- Try **Học** from the non-assigned seat and confirm the WrongSeat feedback.
+- At 07:30, try the assigned seat and confirm the class has not started.
+- At 08:00 and 08:30, start a Study Session. Confirm movement is locked, Space completes it, Escape cancels it, and movement returns after either action.
+- Start another session in the same class window after the previous one ends. At 09:00, confirm the class-ended feedback.
+- Confirm opening/closing dialogue and the Study Session itself do not advance time. Recheck Terminal, NPC Dialogue and Shop Buy/Sell.
+
 ## Test quality
 - Tests must be deterministic and independent of wall-clock time, network and machine-specific paths unless explicitly testing that dependency.
 - Avoid arbitrary sleeps; use controlled inputs or synchronization.

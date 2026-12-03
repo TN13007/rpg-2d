@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "contents": [
+    {
+      "id": "study_basics",
+      "title": "Study Session — Basics",
+      "description": "Mini-game handoff: study_basics. The actual learning mini-game will be implemented in a separate task."
+    }
+  ]
+}

@@ -41,8 +41,50 @@
           "scenePath": "res://scenes/prototypes/player_movement_test.tscn"
         },
         {
+          "id": "open_classroom_study_test",
+          "text": "Kiểm thử lớp học",
+          "action": "changeScene",
+          "scenePath": "res://scenes/prototypes/classroom_study_test.tscn"
+        },
+        {
           "id": "leave",
           "text": "Leave",
+          "closesInteraction": true
+        }
+      ]
+    },
+    {
+      "id": "study_seat_intro",
+      "title": "Chỗ ngồi được phân công",
+      "message": "Đây là chỗ ngồi của bạn trong tiết học buổi sáng.",
+      "choices": [
+        {
+          "id": "start_morning_class",
+          "text": "Học",
+          "action": "startStudy",
+          "classId": "morning_class"
+        },
+        {
+          "id": "leave_study_seat",
+          "text": "Để sau",
+          "closesInteraction": true
+        }
+      ]
+    },
+    {
+      "id": "classroom_return_terminal",
+      "title": "Lớp học",
+      "message": "Bạn muốn quay lại khu vực kiểm thử tương tác?",
+      "choices": [
+        {
+          "id": "return_to_terminal_test",
+          "text": "Quay lại Terminal Interaction Test",
+          "action": "changeScene",
+          "scenePath": "res://scenes/prototypes/terminal_interaction_test.tscn"
+        },
+        {
+          "id": "stay_in_classroom",
+          "text": "Ở lại lớp học",
           "closesInteraction": true
         }
       ]

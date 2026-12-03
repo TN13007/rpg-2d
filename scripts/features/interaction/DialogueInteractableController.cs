@@ -8,6 +8,9 @@ namespace RPG2D.Features.Interaction
         public string DialogueId { get; set; } = string.Empty;
 
         [Export]
+        public string InteractableId { get; set; } = string.Empty;
+
+        [Export]
         public bool CanCancelInteraction { get; set; } = true;
     }
 }

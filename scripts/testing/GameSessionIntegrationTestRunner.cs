@@ -8,6 +8,7 @@ using RPG2D.Features.Interaction;
 using RPG2D.Features.Interaction.Data;
 using RPG2D.Features.Shop;
 using RPG2D.Features.PlayerData;
+using RPG2D.Features.Study;
 using PlayerDataState = RPG2D.Features.PlayerData.PlayerData;
 
 namespace RPG2D.Testing
@@ -22,6 +23,8 @@ namespace RPG2D.Testing
             "res://scenes/prototypes/player_movement_test.tscn";
         private const string TerminalInteractionScenePath =
             "res://scenes/prototypes/terminal_interaction_test.tscn";
+        private const string ClassroomStudyScenePath =
+            "res://scenes/prototypes/classroom_study_test.tscn";
 
         public override void _Ready()
         {
@@ -80,6 +83,12 @@ namespace RPG2D.Testing
                     "terminal_intro",
                     PlayerMovementScenePath
                 );
+                VerifySceneTransitionDialogue(
+                    dialogueDatabase,
+                    "terminal_intro",
+                    ClassroomStudyScenePath
+                );
+                VerifyStudyStartDialogue(dialogueDatabase);
 
                 ShopDefinition integrationShop = ShopDatabase.FromJson("""
                     {
@@ -176,7 +185,18 @@ namespace RPG2D.Testing
                     "TerminalInteractionTest"
                 );
 
-                GD.Print("GameSession scene-change integration test passed.");
+                ChangeScene(sceneTree, ClassroomStudyScenePath);
+                await WaitForFrames(sceneTree, 2);
+                VerifySceneInjection(
+                    sceneTree,
+                    originalSession,
+                    originalPlayerData,
+                    originalItemDatabase,
+                    "ClassroomStudyTest"
+                );
+                VerifyStudyClassroom(sceneTree);
+
+                GD.Print("GameSession and classroom study integration tests passed.");
             }
             catch (Exception exception)
             {
@@ -255,6 +275,57 @@ namespace RPG2D.Testing
             );
         }
 
+        private static void VerifyStudyStartDialogue(DialogueDatabase dialogueDatabase)
+        {
+            if (!dialogueDatabase.TryGetDialogue("study_seat_intro", out DialogueDefinition dialogue))
+            {
+                throw new InvalidOperationException("Study seat dialogue was not loaded.");
+            }
+
+            foreach (DialogueChoiceDefinition choice in dialogue.Choices)
+            {
+                if (string.Equals(choice.Action, "startStudy", StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(choice.ClassId, "morning_class", StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+            }
+
+            throw new InvalidOperationException(
+                "Study seat dialogue does not expose the morning_class startStudy action."
+            );
+        }
+
+        private static void VerifyStudyClassroom(SceneTree sceneTree)
+        {
+            if (sceneTree.CurrentScene == null)
+            {
+                throw new InvalidOperationException("ClassroomStudyTest has no active scene root.");
+            }
+
+            PlayerInteractionController interactionController =
+                FindPlayerInteractionController(sceneTree.CurrentScene, "ClassroomStudyTest");
+            if (!interactionController.HasStudyClass("morning_class"))
+            {
+                throw new InvalidOperationException(
+                    "ClassroomStudyTest did not load the configured morning_class."
+                );
+            }
+
+            StudySeatController assignedSeat =
+                sceneTree.CurrentScene.GetNode<StudySeatController>("AssignedSeat");
+            StudySeatController otherSeat =
+                sceneTree.CurrentScene.GetNode<StudySeatController>("OtherSeat");
+
+            if (!string.Equals(assignedSeat.InteractableId, "seat_ari", StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(otherSeat.InteractableId, "seat_other", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    "ClassroomStudyTest must contain the assigned and non-assigned seat IDs."
+                );
+            }
+        }
+
         private static void ChangeScene(SceneTree sceneTree, string scenePath)
         {
             Error changeResult = sceneTree.ChangeSceneToFile(scenePath);
@@ -315,9 +386,9 @@ namespace RPG2D.Testing
             string sceneName
         )
         {
-            string relativePath = sceneName == "PlayerMovementTest"
-                ? "Player/PlayerInteractionController"
-                : "YSort/Player/PlayerInteractionController";
+            string relativePath = sceneName == "TerminalInteractionTest"
+                ? "YSort/Player/PlayerInteractionController"
+                : "Player/PlayerInteractionController";
 
             return sceneRoot.GetNode<PlayerInteractionController>(relativePath);
         }

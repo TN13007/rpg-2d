@@ -2,6 +2,7 @@ using System;
 using Godot;
 using RPG2D.Core;
 using RPG2D.Features.Exploration;
+using RPG2D.Features.Study;
 
 namespace RPG2D.Bootstrap
 {
@@ -14,6 +15,9 @@ namespace RPG2D.Bootstrap
     {
         [Export]
         public NodePath PlayerInteractionControllerPath { get; set; } = new();
+
+        [Export]
+        public NodePath ClassroomTestControllerPath { get; set; } = new();
 
         public GameSession Session { get; private set; } = null!;
 
@@ -32,7 +36,20 @@ namespace RPG2D.Bootstrap
             PlayerInteractionController interactionController =
                 GetNode<PlayerInteractionController>(PlayerInteractionControllerPath);
 
-            interactionController.Configure(Session.PlayerData, Session.ItemDatabase, Session.ShopState);
+            interactionController.Configure(
+                Session.PlayerData,
+                Session.ItemDatabase,
+                Session.ShopState,
+                Session.WorldClock,
+                this
+            );
+
+            if (!string.IsNullOrWhiteSpace(ClassroomTestControllerPath.ToString()))
+            {
+                ClassroomTestController classroomTestController =
+                    GetNode<ClassroomTestController>(ClassroomTestControllerPath);
+                classroomTestController.Configure(Session.WorldClock);
+            }
         }
     }
 }

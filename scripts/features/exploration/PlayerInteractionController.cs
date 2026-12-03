@@ -5,6 +5,8 @@ using RPG2D.Features.Interaction;
 using RPG2D.Features.Interaction.Data;
 using RPG2D.Features.PlayerData;
 using RPG2D.Features.Shop;
+using RPG2D.Core;
+using RPG2D.Features.Study;
 using PlayerDataState = RPG2D.Features.PlayerData.PlayerData;
 
 namespace RPG2D.Features.Exploration
@@ -25,6 +27,10 @@ namespace RPG2D.Features.Exploration
         private ItemDatabase _itemDatabase = null!;
         private bool _isConfigured;
         private ShopController _shopController = null!;
+        private WorldClock _worldClock = null!;
+        private StudyClassDatabase _studyClassDatabase = null!;
+        private StudySessionData _studySessionData = null!;
+        private StudySessionUI _studySessionUi = null!;
         private DialogueDefinition? _currentDialogue;
         private IReadOnlyList<DialogueChoiceDefinition> _choiceOptions =
             Array.Empty<DialogueChoiceDefinition>();
@@ -35,11 +41,17 @@ namespace RPG2D.Features.Exploration
 
         internal PlayerDataState ConfiguredPlayerData => _playerData;
         internal ItemDatabase ConfiguredItemDatabase => _itemDatabase;
+        internal bool HasStudyClass(string classId)
+        {
+            return _studyClassDatabase.TryGetClass(classId, out _);
+        }
 
         public void Configure(
             PlayerDataState playerData,
             ItemDatabase itemDatabase,
-            ShopState shopState
+            ShopState shopState,
+            WorldClock worldClock,
+            Node sceneRoot
         )
         {
             if (_isConfigured)
@@ -52,6 +64,10 @@ namespace RPG2D.Features.Exploration
             _playerData = playerData ?? throw new ArgumentNullException(nameof(playerData));
             _itemDatabase = itemDatabase ?? throw new ArgumentNullException(nameof(itemDatabase));
             ArgumentNullException.ThrowIfNull(shopState);
+            _worldClock = worldClock ?? throw new ArgumentNullException(nameof(worldClock));
+            ArgumentNullException.ThrowIfNull(sceneRoot);
+            _studyClassDatabase = StudyClassDatabase.Load(_dialogueDatabase, sceneRoot);
+            _studySessionData = new StudySessionData();
             _shopController.Configure(
                 _playerData,
                 _itemDatabase,
@@ -82,12 +98,23 @@ namespace RPG2D.Features.Exploration
             _shopController = new ShopController();
             AddChild(_shopController);
             _shopController.LeaveRequested += ReturnToDialogueMenu;
+
+            _studySessionUi = new StudySessionUI();
+            AddChild(_studySessionUi);
+            _studySessionUi.CompleteRequested += CompleteStudySession;
+            _studySessionUi.CancelRequested += CancelStudySession;
         }
 
         public override void _Process(double delta)
         {
             if (!_isConfigured)
             {
+                return;
+            }
+
+            if (_studySessionData?.ActiveSession != null)
+            {
+                HandleStudySessionInput();
                 return;
             }
 
@@ -334,6 +361,12 @@ namespace RPG2D.Features.Exploration
                 return;
             }
 
+            if (string.Equals(choice.Action, "startStudy", StringComparison.OrdinalIgnoreCase))
+            {
+                StartStudySession(choice);
+                return;
+            }
+
             if (string.Equals(choice.Action, "openShop", StringComparison.OrdinalIgnoreCase))
             {
                 if (!DialogueChoiceDefinition.IsSupportedShopMode(choice.ShopMode) ||
@@ -466,6 +499,120 @@ namespace RPG2D.Features.Exploration
         public override void _ExitTree()
         {
             ReleaseDialogueLock();
+            _studySessionData?.EndActiveSession(StudySessionEndReason.Cancelled);
+        }
+
+        private void StartStudySession(DialogueChoiceDefinition choice)
+        {
+            if (_currentInteractable == null ||
+                string.IsNullOrWhiteSpace(_currentInteractable.InteractableId))
+            {
+                StudyStartResult missingSeat = _studySessionData.TryStart(
+                    null,
+                    null,
+                    _worldClock.MinuteOfDay,
+                    _playerController.ControlLock,
+                    string.Empty,
+                    string.Empty
+                );
+                PresentStudyStartResult(missingSeat, choice.ClassId, null);
+                return;
+            }
+
+            string interactedSeatId = _currentInteractable.InteractableId;
+
+            if (!_studyClassDatabase.TryGetClass(choice.ClassId, out StudyClassDefinition classDefinition) ||
+                !_studyClassDatabase.TryGetContent(classDefinition.ContentId, out StudyContentDefinition content))
+            {
+                StudyStartResult missingConfiguration = _studySessionData.TryStart(
+                    null,
+                    interactedSeatId,
+                    _worldClock.MinuteOfDay,
+                    _playerController.ControlLock,
+                    string.Empty,
+                    string.Empty
+                );
+                PresentStudyStartResult(missingConfiguration, choice.ClassId, null);
+                return;
+            }
+
+            StudyStartResult result = _studySessionData.TryStart(
+                classDefinition,
+                interactedSeatId,
+                _worldClock.MinuteOfDay,
+                _playerController.ControlLock,
+                content.Title,
+                content.Description
+            );
+            PresentStudyStartResult(result, choice.ClassId, result.Session);
+        }
+
+        private void PresentStudyStartResult(
+            StudyStartResult result,
+            string classId,
+            StudySession? session
+        )
+        {
+            switch (result.Reason)
+            {
+                case StudyStartReason.Started:
+                    CloseInteraction();
+                    _interactionUi.SetPromptVisible(false);
+                    _studySessionUi.ShowSession(session!);
+                    break;
+                case StudyStartReason.NoAssignedSeat:
+                    GD.PushError($"Study class '{classId}' has no valid assigned seat.");
+                    _interactionUi.SetFeedback("Lớp học chưa có chỗ ngồi được phân công hợp lệ.");
+                    break;
+                case StudyStartReason.WrongSeat:
+                    _interactionUi.SetFeedback("Đây không phải chỗ ngồi được phân công cho bạn.");
+                    break;
+                case StudyStartReason.ClassNotStarted:
+                    _interactionUi.SetFeedback("Chưa đến giờ học.");
+                    break;
+                case StudyStartReason.ClassEnded:
+                    _interactionUi.SetFeedback("Tiết học đã kết thúc.");
+                    break;
+                case StudyStartReason.AlreadyRunning:
+                    _interactionUi.SetFeedback("Bạn đang tham gia một buổi học khác.");
+                    break;
+            }
+        }
+
+        private void HandleStudySessionInput()
+        {
+            if (Input.IsActionJustPressed("ui_cancel"))
+            {
+                CancelStudySession();
+            }
+            else if (Input.IsActionJustPressed("interaction_confirm"))
+            {
+                CompleteStudySession();
+            }
+        }
+
+        private void CompleteStudySession()
+        {
+            if (_studySessionData.EndActiveSession(StudySessionEndReason.Completed))
+            {
+                _studySessionUi.HideSession();
+                RefreshCurrentInteractable();
+            }
+        }
+
+        private void CancelStudySession()
+        {
+            if (_studySessionData.EndActiveSession(StudySessionEndReason.Cancelled))
+            {
+                _studySessionUi.HideSession();
+                RefreshCurrentInteractable();
+            }
+        }
+
+        private void RefreshCurrentInteractable()
+        {
+            _currentInteractable = null;
+            UpdateCurrentInteractable();
         }
 
         private void ReleaseDialogueLock()
