@@ -2,7 +2,7 @@
 
 **Repository:** [TN13007/rpg-2d](https://github.com/TN13007/rpg-2d)  
 **Engine:** Godot 4.7.2 .NET / C#  
-**Last reviewed:** 2026-12-03
+**Last reviewed:** 2026-12-04
 
 This is the single changing project-status and handoff tracker. Do not create separate session logs, status trackers, decision logs or learning trackers. Latest `main` is the implemented baseline; open or unmerged PRs are proposals.
 
@@ -23,9 +23,15 @@ This is the single changing project-status and handoff tracker. Do not create se
 
 ## Product direction
 
-The working direction is a spatial 2D RPG. The player moves through locations, sees nearby characters and interacts with objects or people in context. The broader experience combines everyday student-life activities with supernatural exploration and turn-based combat.
+The working direction is an **adult character-driven 2D scenario sandbox** within a spatial RPG shell. The player develops a character through a small number of meaningful activities, explores locations, meets adult NPCs, configures scenarios (participants, location, outfit, props, poses and available interactions), and sees NPC responses shaped by profiles, preferences, relationships and context. Progression and exploration exist to open new characters, places and choices; repetitive stat grinding is not the goal.
 
-Validate one complete player journey before expanding the system set. Design direction is not proof of implementation.
+The first vertical slice is defined by [Epic #60 — the first adult character-driven scenario sandbox](https://github.com/TN13007/rpg-2d/issues/60). It uses a small modern date journey as the initial content fixture, not as a permanent setting restriction:
+- **Scenario A — planned date:** work and character progression, shopping/preparation, a timed NPC pickup, restaurant interaction, a preset-based private Scenario with supported customization, completion, rest and next-day return.
+- **Scenario B — evening in the park:** player-assembled sandbox setup, time/context restrictions, a less familiar NPC, missing requirements, Welcome/Hesitate/Decline outcomes, hard personal boundaries, early exit and state consistency.
+
+All characters participating in adult-oriented scenarios must be explicitly adults; age is required and validated. A personal boundary cannot be overridden by relationship scores or changing location. Context restrictions are separate and may change when their declared context changes.
+
+The initial multi-actor presentation baseline is static layered artwork. A bounded Godot `Skeleton2D` / `Bone2D` / `Polygon2D` prototype will evaluate skeletal deformation on a sample character; it is not a commitment to use skeletal meshes for every pose or two-actor composition. Keep the first slice narrow and prove the player journey before expanding the system set. Design direction is not proof of implementation.
 
 ## Current project snapshot
 
@@ -115,7 +121,9 @@ Do not request manual testing merely to repeat assertions already proven by reli
 
 **Current delivery:** PR [#56 — session-scoped ShopState](https://github.com/TN13007/rpg-2d/pull/56) is merged into `main` at `96e2571`; Issue #47 is closed after automated verification and owner playtesting. The owner confirmed that Shop stock and the player's Inventory are retained through the tested scene flow. The merge was reviewed against the canonical architecture and testing documents; those documents already describe the session-owned stock, transaction behavior, integration coverage and reciprocal Terminal routes.
 
-**Next task:** [#33 — attend a scheduled class from the player's assigned seat](https://github.com/TN13007/rpg-2d/issues/33). Prerequisites #18, #48 and #46 are complete; #47 is now complete as well. Begin by inspecting the current Player/Interactable/Dialogue composition, WorldClock API, scene/test conventions and class/seat data needs. Implement the first end-to-end classroom journey only; keep the Study Session mini-game, full timetable and once-per-day attendance out of scope. Issue #33 owns the detailed acceptance criteria and boundary tests.
+**Next task:** [#60 — deliver the first adult character-driven scenario sandbox](https://github.com/TN13007/rpg-2d/issues/60). Decompose the Epic into focused child Issues with independent player-facing outcomes. Start by resolving the visual-risk spike (static layered two-actor composition versus one `Skeleton2D` / `Bone2D` / `Polygon2D` sample), then define the minimal Character/Relationship state and the A/B journey dependencies. Reuse the completed foundations #18, #46, #47 and #48; review the exact current code before assigning implementation work. #49 (content references), #50 (typed flags) and #52 (Save/Load) remain relevant open dependencies and should be re-scoped only where the new durable state requires it.
+
+**Backlog reconciliation:** the old school-life Epic #45, classroom PR #33 and exploratory design PR #59 remain open as of this update. They are not the accepted product direction for the new slice. This update does not close or rewrite them; explicitly review whether to park, close or repurpose each before continuing school-specific work. Preserve completed generic foundations from #45, especially #46–#48.
 
 **Repository cleanup:** Issue #47 is closed and Epic #45 reflects the completed foundation steps. The GitHub connection available for this task does not expose a branch-delete operation; remove the merged feature branch `feat/issue-47-session-shop-state` through GitHub's branch UI if it was not automatically deleted.
 
