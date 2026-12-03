@@ -114,7 +114,7 @@ namespace RPG2D.Testing
             _rigBodyMesh.Skeleton = new NodePath("../Skeleton2D");
 
             Vector2[] uvCoordinates = _rigBodyMesh.Polygon;
-            _rigBodyMesh.Uv = uvCoordinates;
+            _rigBodyMesh.UV = uvCoordinates;
             _rigBodyMesh.ClearBones();
 
             _rigBodyMesh.AddBone(
@@ -142,7 +142,7 @@ namespace RPG2D.Testing
             );
 
             int vertexCount = _rigBodyMesh.Polygon.Length;
-            if (vertexCount != 17 || _rigBodyMesh.Uv.Length != vertexCount)
+            if (vertexCount != 17 || _rigBodyMesh.UV.Length != vertexCount)
             {
                 throw new InvalidOperationException(
                     "The rig sample must keep 17 mesh vertices and one UV coordinate per vertex."
