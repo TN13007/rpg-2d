@@ -113,12 +113,7 @@ namespace RPG2D.Testing
         {
             _rigBodyMesh.Skeleton = new NodePath("../Skeleton2D");
 
-            PackedVector2Array uvCoordinates = new();
-            foreach (Vector2 vertex in _rigBodyMesh.Polygon)
-            {
-                uvCoordinates.Add(vertex);
-            }
-
+            Vector2[] uvCoordinates = _rigBodyMesh.Polygon;
             _rigBodyMesh.Uv = uvCoordinates;
             _rigBodyMesh.ClearBones();
 
@@ -189,15 +184,9 @@ namespace RPG2D.Testing
             }
         }
 
-        private static PackedFloat32Array CreateWeights(params float[] weights)
+        private static float[] CreateWeights(params float[] weights)
         {
-            PackedFloat32Array packedWeights = new();
-            foreach (float weight in weights)
-            {
-                packedWeights.Add(weight);
-            }
-
-            return packedWeights;
+            return weights;
         }
 
         private void ApplyLayeredDepthOrder()
