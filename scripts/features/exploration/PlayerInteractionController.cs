@@ -546,6 +546,7 @@ namespace RPG2D.Features.Exploration
             {
                 case StudyStartReason.Started:
                     CloseInteraction();
+                    _interactionUi.SetPromptVisible(false);
                     _studySessionUi.ShowSession(session!);
                     break;
                 case StudyStartReason.NoAssignedSeat:
@@ -584,6 +585,7 @@ namespace RPG2D.Features.Exploration
             if (_studySessionData.EndActiveSession(StudySessionEndReason.Completed))
             {
                 _studySessionUi.HideSession();
+                RefreshCurrentInteractable();
             }
         }
 
@@ -592,7 +594,14 @@ namespace RPG2D.Features.Exploration
             if (_studySessionData.EndActiveSession(StudySessionEndReason.Cancelled))
             {
                 _studySessionUi.HideSession();
+                RefreshCurrentInteractable();
             }
+        }
+
+        private void RefreshCurrentInteractable()
+        {
+            _currentInteractable = null;
+            UpdateCurrentInteractable();
         }
 
         private void ReleaseDialogueLock()
