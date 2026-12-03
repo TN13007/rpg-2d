@@ -143,7 +143,7 @@ The visual spike is first because its evidence can change the Outfit and Scenari
 
 GitHub does not expose a native paused Issue state or an existing `on-hold` label in this repository. The deferred Issues therefore remain open with an explicit title/body status note; the two school PRs remain Draft. No history or completed foundation work was deleted.
 
-**Next task:** Start with [#61 — compare layered character composition with a Polygon2D rig](https://github.com/TN13007/rpg-2d/issues/61). Keep it as a bounded Godot 4.7.2 visual experiment. Its output is a documented recommendation, not a commitment to a universal skeleton pipeline. Then proceed through #62–#68, adjusting order when actual dependencies or visual evidence justify it. Do not create a generic Activity/Condition/Effect/Location/Event framework.
+**Next task:** Start with [#61 — compare layered character composition with a Polygon2D rig](https://github.com/TN13007/rpg-2d/issues/61). Keep it as a bounded Godot 4.7.2 visual experiment. Its output is a documented recommendation, not a commitment to a universal skeleton pipeline. Then proceed through #62–#68 and #69 in dependency order, adjusting where visual evidence justifies it. Do not create a generic Activity/Condition/Effect/Location/Event framework.
 
 **Previous foundation delivery:** PR [#56 — session-scoped ShopState](https://github.com/TN13007/rpg-2d/pull/56) is merged into `main` at `96e2571`; Issue #47 is closed after automated verification and owner playtesting. The owner confirmed Shop stock and player Inventory persist through the tested scene flow.
 
