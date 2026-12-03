@@ -36,6 +36,11 @@ namespace RPG2D.Features.Interaction.Data
             return _dialogues.TryGetValue(id, out dialogue!);
         }
 
+        public IReadOnlyList<string> GetDialogueIds()
+        {
+            return _dialogues.Keys.ToList().AsReadOnly();
+        }
+
         private void LoadMods()
         {
             Error directoryError = DirAccess.MakeDirRecursiveAbsolute(
@@ -135,6 +140,15 @@ namespace RPG2D.Features.Interaction.Data
                 {
                     GD.PushWarning(
                         $"Skipping dialogue '{dialogue.Id}' in '{path}': choices need unique, non-empty IDs and text."
+                    );
+                    return false;
+                }
+
+                if (string.Equals(choice.Action, "startStudy", StringComparison.OrdinalIgnoreCase) &&
+                    string.IsNullOrWhiteSpace(choice.ClassId))
+                {
+                    GD.PushWarning(
+                        $"Skipping dialogue '{dialogue.Id}' in '{path}': startStudy choices need a classId."
                     );
                     return false;
                 }

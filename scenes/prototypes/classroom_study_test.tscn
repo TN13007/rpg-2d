@@ -1,0 +1,72 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/world/interactables/study_seat.tscn" id="2_study_seat"]
+[ext_resource type="PackedScene" path="res://scenes/world/interactables/terminal.tscn" id="3_terminal"]
+[ext_resource type="Script" path="res://scripts/bootstrap/GameplaySceneRoot.cs" id="4_gameplay_root"]
+[ext_resource type="Script" path="res://scripts/features/study/ClassroomTestController.cs" id="5_classroom_test"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal_wall"]
+size = Vector2(660, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vertical_wall"]
+size = Vector2(20, 380)
+
+[node name="ClassroomStudyTest" type="Node2D"]
+script = ExtResource("4_gameplay_root")
+PlayerInteractionControllerPath = NodePath("Player/PlayerInteractionController")
+ClassroomTestControllerPath = NodePath("ClassroomTestController")
+
+[node name="Floor" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-320, -180, 320, -180, 320, 180, -320, 180)
+color = Color(0.20, 0.23, 0.29, 1)
+
+[node name="NorthWall" type="StaticBody2D" parent="."]
+position = Vector2(0, -190)
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NorthWall"]
+shape = SubResource("RectangleShape2D_horizontal_wall")
+
+[node name="SouthWall" type="StaticBody2D" parent="."]
+position = Vector2(0, 190)
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SouthWall"]
+shape = SubResource("RectangleShape2D_horizontal_wall")
+
+[node name="WestWall" type="StaticBody2D" parent="."]
+position = Vector2(-330, 0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WestWall"]
+shape = SubResource("RectangleShape2D_vertical_wall")
+
+[node name="EastWall" type="StaticBody2D" parent="."]
+position = Vector2(330, 0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EastWall"]
+shape = SubResource("RectangleShape2D_vertical_wall")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(-130, 0)
+
+[node name="AssignedSeat" parent="." instance=ExtResource("2_study_seat")]
+position = Vector2(0, 0)
+SeatId = "seat_ari"
+
+[node name="OtherSeat" parent="." instance=ExtResource("2_study_seat")]
+position = Vector2(80, 0)
+SeatId = "seat_other"
+
+[node name="Terminal" parent="." instance=ExtResource("3_terminal")]
+position = Vector2(230, 0)
+DialogueId = "classroom_return_terminal"
+
+[node name="ClassroomTestController" type="Node" parent="."]
+script = ExtResource("5_classroom_test")

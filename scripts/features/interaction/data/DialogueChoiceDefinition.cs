@@ -17,6 +17,9 @@ namespace RPG2D.Features.Interaction.Data
         [JsonPropertyName("shopMode")]
         public string ShopMode { get; set; } = string.Empty;
 
+        [JsonPropertyName("classId")]
+        public string ClassId { get; set; } = string.Empty;
+
         [JsonPropertyName("scenePath")]
         public string ScenePath { get; set; } = string.Empty;
 

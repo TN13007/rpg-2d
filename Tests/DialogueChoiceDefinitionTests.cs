@@ -27,6 +27,26 @@ namespace RPG2D.Tests
         }
 
         [Fact]
+        public void Deserialize_WhenStudyClassIdIsProvided_ReadsClassReference()
+        {
+            const string json = """
+                {
+                  "id": "start_morning_class",
+                  "text": "Học",
+                  "action": "startStudy",
+                  "classId": "morning_class"
+                }
+                """;
+
+            DialogueChoiceDefinition? choice =
+                JsonSerializer.Deserialize<DialogueChoiceDefinition>(json);
+
+            Assert.NotNull(choice);
+            Assert.Equal("startStudy", choice.Action);
+            Assert.Equal("morning_class", choice.ClassId);
+        }
+
+        [Fact]
         public void Deserialize_WhenShopModeIsProvided_ReadsActionParameter()
         {
             const string json = """
