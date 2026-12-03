@@ -39,6 +39,7 @@ Validate one complete player journey before expanding the system set. Design dir
 - PR [#32 — first reusable NPC interaction](https://github.com/TN13007/rpg-2d/pull/32) is merged into `main`; Issue #18 is closed. The Player now has a reusable front-facing NPC/Terminal interaction path.
 - PR [#54 — token-based ControlLock](https://github.com/TN13007/rpg-2d/pull/54) is merged into `main` at `ecb48fc`. Dialogue and Shop own independent movement-lock tokens; CI includes a real Player/Shop integration runner.
 - PR [#55 — persistent GameSession and WorldClock](https://github.com/TN13007/rpg-2d/pull/55) is merged into `main` at `a615955`; Issue #46 is closed. The persistent session now owns PlayerData, ItemDatabase and WorldClock.
+- PR [#56 — session-scoped ShopState](https://github.com/TN13007/rpg-2d/pull/56) is squash-merged into `main` at `96e2571`; Issue #47 is closed. `GameSession` now owns mutable ShopState; stock remains stable across shop reopen and gameplay scene changes, and purchase mutations occur only after PlayerData accepts the transaction. The PR also adds reciprocal Terminal navigation between the two prototype test scenes.
 
 ## Agent-owned delivery protocol
 
@@ -112,9 +113,11 @@ Do not request manual testing merely to repeat assertions already proven by reli
 
 ## Current handoff
 
-**Current delivery:** Issue [#47 — session-scoped ShopState](https://github.com/TN13007/rpg-2d/issues/47) is implemented on [draft PR #56](https://github.com/TN13007/rpg-2d/pull/56), based on merged PR #55 commit `a615955`. The PR now includes ShopState transaction and reconciliation edge-case tests, protection against stale ShopId and ItemId purchases (including already-open ShopData), and reciprocal Terminal navigation between the PlayerMovementTest and TerminalInteractionTest scenes. The GameSession integration runner checks session identity/stock retention and verifies both Terminal dialogue assignments. The PR description is the source of truth for the exact current head and its CI run IDs; keep this tracker free of duplicated commit/run numbers that become stale when the branch advances.
+**Current delivery:** PR [#56 — session-scoped ShopState](https://github.com/TN13007/rpg-2d/pull/56) is merged into `main` at `96e2571`; Issue #47 is closed after automated verification and owner playtesting. The owner confirmed that Shop stock and the player's Inventory are retained through the tested scene flow. The merge was reviewed against the canonical architecture and testing documents; those documents already describe the session-owned stock, transaction behavior, integration coverage and reciprocal Terminal routes.
 
-**Next action:** owner manually playtests the Shop buy/close/reopen flow and both Terminal scene transitions. After those experiential checks pass, mark PR #56 ready for review; owner retains merge authority.
+**Next task:** [#33 — attend a scheduled class from the player's assigned seat](https://github.com/TN13007/rpg-2d/issues/33). Prerequisites #18, #48 and #46 are complete; #47 is now complete as well. Begin by inspecting the current Player/Interactable/Dialogue composition, WorldClock API, scene/test conventions and class/seat data needs. Implement the first end-to-end classroom journey only; keep the Study Session mini-game, full timetable and once-per-day attendance out of scope. Issue #33 owns the detailed acceptance criteria and boundary tests.
+
+**Repository cleanup:** Issue #47 is closed and Epic #45 reflects the completed foundation steps. The GitHub connection available for this task does not expose a branch-delete operation; remove the merged feature branch `feat/issue-47-session-shop-state` through GitHub's branch UI if it was not automatically deleted.
 
 ## Learning evidence
 
