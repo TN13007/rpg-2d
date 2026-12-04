@@ -10,10 +10,8 @@ namespace RPG2D.Testing
     {
         private Node2D _characterAAnchor = null!;
         private Node2D _characterBAnchor = null!;
-        private Node2D _characterAFrontArmPivot = null!;
-        private Node2D _characterBFrontArmPivot = null!;
-        private Node2D _characterAFrontElbowPivot = null!;
-        private Node2D _characterBFrontElbowPivot = null!;
+        private Sprite2D _characterASprite = null!;
+        private Sprite2D _characterBSprite = null!;
         private Bone2D _rigShoulderBone = null!;
         private Bone2D _rigElbowBone = null!;
         private Bone2D _rigHipBone = null!;
@@ -29,14 +27,12 @@ namespace RPG2D.Testing
         {
             _characterAAnchor = GetNode<Node2D>("LayeredComposition/CharacterAAnchor");
             _characterBAnchor = GetNode<Node2D>("LayeredComposition/CharacterBAnchor");
-            _characterAFrontArmPivot =
-                GetNode<Node2D>("LayeredComposition/CharacterAAnchor/FrontArmPivot");
-            _characterBFrontArmPivot =
-                GetNode<Node2D>("LayeredComposition/CharacterBAnchor/FrontArmPivot");
-            _characterAFrontElbowPivot =
-                GetNode<Node2D>("LayeredComposition/CharacterAAnchor/FrontArmPivot/FrontElbowPivot");
-            _characterBFrontElbowPivot =
-                GetNode<Node2D>("LayeredComposition/CharacterBAnchor/FrontArmPivot/FrontElbowPivot");
+            _characterASprite = GetNode<Sprite2D>(
+                "LayeredComposition/CharacterAAnchor/CharacterSprite"
+            );
+            _characterBSprite = GetNode<Sprite2D>(
+                "LayeredComposition/CharacterBAnchor/CharacterSprite"
+            );
 
             _rigBodyMesh = GetNode<Polygon2D>("RiggedComposition/RigAnchor/RigBodyMesh");
             _rigShoulderBone = GetNode<Bone2D>(
@@ -197,13 +193,10 @@ namespace RPG2D.Testing
 
         private void ApplyLayeredPose()
         {
-            float armRotation = _isLayeredPoseActive ? -0.95f : 0.0f;
-            float elbowRotation = _isLayeredPoseActive ? 0.35f : 0.0f;
+            float leanRotation = _isLayeredPoseActive ? -0.08f : 0.0f;
 
-            _characterAFrontArmPivot.Rotation = armRotation;
-            _characterBFrontArmPivot.Rotation = armRotation;
-            _characterAFrontElbowPivot.Rotation = elbowRotation;
-            _characterBFrontElbowPivot.Rotation = elbowRotation;
+            _characterASprite.Rotation = leanRotation;
+            _characterBSprite.Rotation = -leanRotation;
         }
 
         private void ApplyRigPose()
@@ -216,7 +209,7 @@ namespace RPG2D.Testing
 
         private void UpdateStatus()
         {
-            string layeredPose = _isLayeredPoseActive ? "reach" : "rest";
+            string layeredPose = _isLayeredPoseActive ? "lean" : "neutral";
             string rigPose = _isRigPoseActive ? "bent" : "rest";
             string foregroundActor = _isCharacterAInFront ? "A" : "B";
 
