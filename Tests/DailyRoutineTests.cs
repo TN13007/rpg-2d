@@ -90,7 +90,7 @@ namespace RPG2D.Tests
             var context = CreateRoutine();
             Assert.Equal(ActivityOutcome.Cancelled, context.Routine.TryWork(false).Outcome);
             Assert.Equal(7 * 60, context.Clock.MinuteOfDay);
-            Assert.Equal(0, context.Character.Fatigue);
+            Assert.Equal(0.0, context.Character.Fatigue);
             Assert.Equal(0, context.Player.Currency);
         }
 
