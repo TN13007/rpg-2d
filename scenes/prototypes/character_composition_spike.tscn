@@ -1,6 +1,7 @@
-[gd_scene format=3 load_steps=2]
+[gd_scene format=3 load_steps=3]
 
 [ext_resource type="Script" path="res://scripts/testing/CharacterCompositionSpikeController.cs" id="1_controller"]
+[ext_resource type="Texture2D" path="res://assets/prototypes/character_composition/black_hair_character.svg" id="2_character"]
 
 [node name="CharacterCompositionSpike" type="Node2D"]
 script = ExtResource("1_controller")
@@ -30,13 +31,13 @@ position = Vector2(-530, -238)
 size = Vector2(510, 28)
 theme_override_colors/font_color = Color(0.76, 0.91, 0.89, 1)
 theme_override_font_sizes/font_size = 18
-text = "01  CUTOUT LAYERS / TWO ADULT ACTORS"
+text = "01  ILLUSTRATED CUTOUT / TWO ADULT ACTORS"
 
 [node name="LayeredSubtitle" type="Label" parent="."]
 position = Vector2(-530, -207)
 size = Vector2(510, 24)
 theme_override_colors/font_color = Color(0.62, 0.72, 0.73, 1)
-text = "Independent body parts, anchors and explicit draw order"
+text = "Shared character artwork, independent anchors and draw order"
 
 [node name="RigTitle" type="Label" parent="."]
 position = Vector2(28, -238)
@@ -54,139 +55,41 @@ text = "Polygon2D UVs and weighted Skeleton2D deformation"
 [node name="LayeredComposition" type="Node2D" parent="."]
 
 [node name="CharacterAAnchor" type="Node2D" parent="LayeredComposition"]
-position = Vector2(-315, 45)
+position = Vector2(-345, 30)
 
-[node name="RearArmPivot" type="Node2D" parent="LayeredComposition/CharacterAAnchor"]
-position = Vector2(-15, -31)
-z_index = -1
-
-[node name="RearUpperArm" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor/RearArmPivot"]
-polygon = PackedVector2Array(-5, -2, 5, -2, 8, 19, 3, 27, -6, 22)
-color = Color(0.78, 0.56, 0.42, 1)
-
-[node name="RearElbowPivot" type="Node2D" parent="LayeredComposition/CharacterAAnchor/RearArmPivot"]
-position = Vector2(1, 22)
-
-[node name="RearLowerArm" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor/RearArmPivot/RearElbowPivot"]
-polygon = PackedVector2Array(-5, -2, 5, -2, 7, 18, 3, 27, -6, 22)
-color = Color(0.78, 0.56, 0.42, 1)
-
-[node name="LeftLeg" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor"]
-position = Vector2(-11, 14)
-polygon = PackedVector2Array(-6, 0, 6, 0, 8, 34, 5, 47, -6, 47, -8, 34)
-color = Color(0.16, 0.23, 0.30, 1)
-
-[node name="RightLeg" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor"]
-position = Vector2(7, 14)
-polygon = PackedVector2Array(-6, 0, 6, 0, 8, 34, 5, 47, -6, 47, -8, 34)
-color = Color(0.16, 0.23, 0.30, 1)
-
-[node name="Torso" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor"]
-polygon = PackedVector2Array(-21, -38, 16, -38, 23, -27, 21, 10, 14, 26, -14, 26, -22, 10, -24, -20)
-color = Color(0.22, 0.48, 0.52, 1)
-
-[node name="Head" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor"]
-position = Vector2(0, -54)
-polygon = PackedVector2Array(0, -16, 9, -13, 13, -5, 12, 6, 5, 14, -5, 14, -12, 6, -13, -5, -9, -13)
-color = Color(0.78, 0.56, 0.42, 1)
-
-[node name="Hair" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor"]
-position = Vector2(0, -54)
-polygon = PackedVector2Array(-14, -3, -13, -11, -8, -18, 6, -18, 13, -11, 13, -3, 7, -8, 2, -6, -4, -8, -10, -3)
-color = Color(0.16, 0.12, 0.13, 1)
-
-[node name="FrontArmPivot" type="Node2D" parent="LayeredComposition/CharacterAAnchor"]
-position = Vector2(14, -31)
-z_index = 1
-
-[node name="FrontUpperArm" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor/FrontArmPivot"]
-polygon = PackedVector2Array(-5, -2, 5, -2, 8, 19, 3, 27, -6, 22)
-color = Color(0.78, 0.56, 0.42, 1)
-
-[node name="FrontElbowPivot" type="Node2D" parent="LayeredComposition/CharacterAAnchor/FrontArmPivot"]
-position = Vector2(1, 22)
-
-[node name="FrontLowerArm" type="Polygon2D" parent="LayeredComposition/CharacterAAnchor/FrontArmPivot/FrontElbowPivot"]
-polygon = PackedVector2Array(-5, -2, 5, -2, 7, 18, 3, 27, -6, 22)
-color = Color(0.78, 0.56, 0.42, 1)
+[node name="CharacterSprite" type="Sprite2D" parent="LayeredComposition/CharacterAAnchor"]
+position = Vector2(0, -8)
+scale = Vector2(0.18, 0.18)
+texture = ExtResource("2_character")
 
 [node name="CharacterBAnchor" type="Node2D" parent="LayeredComposition"]
-position = Vector2(-250, 45)
-scale = Vector2(-1, 1)
+position = Vector2(-290, 30)
 
-[node name="RearArmPivot" type="Node2D" parent="LayeredComposition/CharacterBAnchor"]
-position = Vector2(-15, -31)
-z_index = -1
-
-[node name="RearUpperArm" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor/RearArmPivot"]
-polygon = PackedVector2Array(-5, -2, 5, -2, 8, 19, 3, 27, -6, 22)
-color = Color(0.66, 0.45, 0.34, 1)
-
-[node name="RearElbowPivot" type="Node2D" parent="LayeredComposition/CharacterBAnchor/RearArmPivot"]
-position = Vector2(1, 22)
-
-[node name="RearLowerArm" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor/RearArmPivot/RearElbowPivot"]
-polygon = PackedVector2Array(-5, -2, 5, -2, 7, 18, 3, 27, -6, 22)
-color = Color(0.66, 0.45, 0.34, 1)
-
-[node name="LeftLeg" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor"]
-position = Vector2(-11, 14)
-polygon = PackedVector2Array(-6, 0, 6, 0, 8, 34, 5, 47, -6, 47, -8, 34)
-color = Color(0.24, 0.23, 0.28, 1)
-
-[node name="RightLeg" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor"]
-position = Vector2(7, 14)
-polygon = PackedVector2Array(-6, 0, 6, 0, 8, 34, 5, 47, -6, 47, -8, 34)
-color = Color(0.24, 0.23, 0.28, 1)
-
-[node name="Torso" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor"]
-polygon = PackedVector2Array(-21, -38, 16, -38, 23, -27, 21, 10, 14, 26, -14, 26, -22, 10, -24, -20)
-color = Color(0.64, 0.34, 0.27, 1)
-
-[node name="Head" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor"]
-position = Vector2(0, -54)
-polygon = PackedVector2Array(0, -16, 9, -13, 13, -5, 12, 6, 5, 14, -5, 14, -12, 6, -13, -5, -9, -13)
-color = Color(0.66, 0.45, 0.34, 1)
-
-[node name="Hair" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor"]
-position = Vector2(0, -54)
-polygon = PackedVector2Array(-14, -3, -13, -11, -8, -18, 6, -18, 13, -11, 13, -3, 7, -8, 2, -6, -4, -8, -10, -3)
-color = Color(0.12, 0.13, 0.17, 1)
-
-[node name="FrontArmPivot" type="Node2D" parent="LayeredComposition/CharacterBAnchor"]
-position = Vector2(14, -31)
-z_index = 1
-
-[node name="FrontUpperArm" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor/FrontArmPivot"]
-polygon = PackedVector2Array(-5, -2, 5, -2, 8, 19, 3, 27, -6, 22)
-color = Color(0.66, 0.45, 0.34, 1)
-
-[node name="FrontElbowPivot" type="Node2D" parent="LayeredComposition/CharacterBAnchor/FrontArmPivot"]
-position = Vector2(1, 22)
-
-[node name="FrontLowerArm" type="Polygon2D" parent="LayeredComposition/CharacterBAnchor/FrontArmPivot/FrontElbowPivot"]
-polygon = PackedVector2Array(-5, -2, 5, -2, 7, 18, 3, 27, -6, 22)
-color = Color(0.66, 0.45, 0.34, 1)
+[node name="CharacterSprite" type="Sprite2D" parent="LayeredComposition/CharacterBAnchor"]
+position = Vector2(0, -8)
+scale = Vector2(0.18, 0.18)
+texture = ExtResource("2_character")
+flip_h = true
 
 [node name="ActorALabel" type="Label" parent="."]
-position = Vector2(-390, 150)
-size = Vector2(120, 22)
+position = Vector2(-410, 125)
+size = Vector2(110, 22)
 theme_override_colors/font_color = Color(0.8, 0.88, 0.88, 1)
 horizontal_alignment = 1
-text = "ADULT A"
+text = "ILLUSTRATED A"
 
 [node name="ActorBLabel" type="Label" parent="."]
-position = Vector2(-250, 150)
-size = Vector2(120, 22)
+position = Vector2(-300, 125)
+size = Vector2(110, 22)
 theme_override_colors/font_color = Color(0.8, 0.88, 0.88, 1)
 horizontal_alignment = 1
-text = "ADULT B"
+text = "ILLUSTRATED B"
 
 [node name="LayeredNotes" type="Label" parent="."]
-position = Vector2(-530, 194)
-size = Vector2(510, 30)
+position = Vector2(-530, 174)
+size = Vector2(510, 42)
 theme_override_colors/font_color = Color(0.65, 0.77, 0.78, 1)
-text = "Separate arms / torso / legs; both anchors remain independently placeable."
+text = "Same authored sprite; independent anchors and foreground ordering. Q previews a whole-sprite lean."
 
 [node name="RiggedComposition" type="Node2D" parent="."]
 
