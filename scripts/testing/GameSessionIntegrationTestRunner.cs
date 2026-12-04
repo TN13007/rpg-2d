@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Godot;
 using RPG2D.Bootstrap;
 using RPG2D.Core;
+using RPG2D.Features.Character;
 using RPG2D.Features.Exploration;
 using RPG2D.Features.Interaction;
 using RPG2D.Features.Interaction.Data;
@@ -69,6 +70,13 @@ namespace RPG2D.Testing
                 ItemDatabase originalItemDatabase = originalSession.ItemDatabase;
                 WorldClock originalWorldClock = originalSession.WorldClock;
                 ShopState originalShopState = originalSession.ShopState;
+                CharacterDatabase originalCharacterDatabase = originalSession.CharacterDatabase;
+                CharacterData originalCharacterData = originalSession.CharacterData;
+                CharacterRuntimeState originalPlayerCharacterState = originalCharacterData.PlayerState;
+                if (!originalPlayerCharacterState.TryChangeEnergy(-15))
+                {
+                    throw new InvalidOperationException("Could not prepare CharacterData persistence test.");
+                }
                 DialogueDatabase dialogueDatabase = DialogueDatabase.Load();
                 VerifySceneTransitionDialogue(
                     dialogueDatabase,
@@ -105,6 +113,27 @@ namespace RPG2D.Testing
                     sessionHost.Session,
                     "GameSession after changing to PlayerMovementTest"
                 );
+                AssertSame(
+                    originalCharacterDatabase,
+                    sessionHost.Session.CharacterDatabase,
+                    "CharacterDatabase after changing scenes"
+                );
+                AssertSame(
+                    originalCharacterData,
+                    sessionHost.Session.CharacterData,
+                    "CharacterData after changing scenes"
+                );
+                AssertSame(
+                    originalPlayerCharacterState,
+                    sessionHost.Session.CharacterData.PlayerState,
+                    "Player CharacterRuntimeState after changing scenes"
+                );
+                if (sessionHost.Session.CharacterData.PlayerState.Energy != 85)
+                {
+                    throw new InvalidOperationException(
+                        "Player character Energy did not retain its runtime value after changing scenes."
+                    );
+                }
                 VerifySceneInjection(
                     sceneTree,
                     originalSession,
@@ -160,6 +189,27 @@ namespace RPG2D.Testing
                 {
                     throw new InvalidOperationException(
                         "Shop stock did not retain its remaining quantity after changing scenes."
+                    );
+                }
+                AssertSame(
+                    originalCharacterDatabase,
+                    sessionHost.Session.CharacterDatabase,
+                    "CharacterDatabase after changing scenes"
+                );
+                AssertSame(
+                    originalCharacterData,
+                    sessionHost.Session.CharacterData,
+                    "CharacterData after changing scenes"
+                );
+                AssertSame(
+                    originalPlayerCharacterState,
+                    sessionHost.Session.CharacterData.PlayerState,
+                    "Player CharacterRuntimeState after changing scenes"
+                );
+                if (sessionHost.Session.CharacterData.PlayerState.Energy != 85)
+                {
+                    throw new InvalidOperationException(
+                        "Player character Energy did not retain its runtime value after changing scenes."
                     );
                 }
                 VerifySceneInjection(

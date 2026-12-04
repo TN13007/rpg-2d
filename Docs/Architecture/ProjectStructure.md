@@ -88,7 +88,7 @@ RPG-2D/
 | `scripts/features/shop/` | Shop definitions, transaction coordination, UI and session-stock rules. `ShopState` owns mutable stock; authored `ShopDefinition` values remain defaults. |
 | `scripts/features/exploration/` | Player movement, animation, player-side interaction orchestration and the Player-owned `ControlLock` contract. |
 | `scripts/features/interaction/` | Dialogue interactable configuration, dialogue UI and dialogue definitions/loading. |
-| `scripts/features/playerdata/` | Typed item definitions, Inventory/currency state and player-data loading. |
+| `scripts/features/character/` | Immutable adult character profiles, authored tag validation and session-owned mutable character condition. |\n| `scripts/features/playerdata/` | Typed item definitions, Inventory/currency state and player-data loading. |
 | `scripts/features/shop/` | Shop state and transaction rules, authored catalogue loading, and interaction UI. |
 | `Tests/` | .NET tests for pure game/domain behavior and integration seams. |
 | `Tools/` | Repository validation and development utilities, including `CheckScenes.py` for Godot TSCN structure checks. |
