@@ -78,7 +78,7 @@ namespace RPG2D.Testing
 
         private static Button CreateButton(string label, Action onPressed)
         {
-            Button button = new() { Text = label, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            Button button = new() { Text = label, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             button.Pressed += onPressed;
             return button;
         }
