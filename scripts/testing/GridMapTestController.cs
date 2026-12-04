@@ -1,5 +1,5 @@
 using Godot;
-using RPG2D.Features.Exploration;
+using GridMapModel = RPG2D.Features.Exploration.GridMap;
 
 namespace RPG2D.Testing
 {
@@ -29,14 +29,14 @@ namespace RPG2D.Testing
         private static readonly Color _playerColor = new("#f2b84b");
         private static readonly Color _playerCenterColor = new("#fff2ce");
 
-        private GridMap _map = null!;
+        private GridMapModel _map = null!;
         private Label _positionLabel = null!;
         private int _playerX = 1;
         private int _playerY = 1;
 
         public override void _Ready()
         {
-            _map = new GridMap(_mapRows);
+            _map = new GridMapModel(_mapRows);
             BuildInterface();
             UpdatePositionLabel();
             QueueRedraw();
