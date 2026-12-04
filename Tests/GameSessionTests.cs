@@ -60,6 +60,28 @@ namespace RPG2D.Tests
         }
 
         [Fact]
+        public void Constructor_WhenCharacterDataUsesDifferentDatabase_ThrowsArgumentException()
+        {
+            ItemDatabase itemDatabase = ItemDatabase.FromJson(
+                "{\\"schemaVersion\\":1,\\"items\\":[]}"
+            );
+            PlayerDataState playerData = new();
+            CharacterDatabase sessionDatabase = CreateCharacterDatabase();
+            CharacterDatabase runtimeDatabase = CreateCharacterDatabase();
+            CharacterData characterData = new(runtimeDatabase);
+
+            Assert.Throws<System.ArgumentException>(() =>
+                new GameSession(
+                    itemDatabase,
+                    playerData,
+                    sessionDatabase,
+                    characterData,
+                    new WorldClock(),
+                    new ShopState()
+                ));
+        }
+
+        [Fact]
         public void Constructor_WhenRequiredReferenceIsNull_ThrowsArgumentNullException()
         {
             ItemDatabase itemDatabase = ItemDatabase.FromJson(
