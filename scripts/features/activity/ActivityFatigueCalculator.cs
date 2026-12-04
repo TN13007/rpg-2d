@@ -10,16 +10,27 @@ namespace RPG2D.Features.Activity
         public ActivityDefinition(string id, string label, int durationMinutes, double activityMet)
         {
             if (string.IsNullOrWhiteSpace(id))
+            {
                 throw new ArgumentException("Activity ID is required.", nameof(id));
+            }
+
             if (string.IsNullOrWhiteSpace(label))
+            {
                 throw new ArgumentException("Activity label is required.", nameof(label));
+            }
+
             if (durationMinutes < 0)
+            {
                 throw new ArgumentOutOfRangeException(nameof(durationMinutes));
+            }
+
             if (double.IsNaN(activityMet) ||
                 double.IsInfinity(activityMet) ||
                 activityMet < 0 ||
                 activityMet > 20)
+            {
                 throw new ArgumentOutOfRangeException(nameof(activityMet));
+            }
 
             Id = id;
             Label = label;
@@ -47,9 +58,14 @@ namespace RPG2D.Features.Activity
                 double.IsInfinity(activityMet) ||
                 activityMet < 0 ||
                 activityMet > 20)
+            {
                 throw new ArgumentOutOfRangeException(nameof(activityMet));
+            }
+
             if (actualDurationMinutes < 0)
+            {
                 throw new ArgumentOutOfRangeException(nameof(actualDurationMinutes));
+            }
 
             return Math.Max(0, activityMet - RestingMet) *
                    actualDurationMinutes /
