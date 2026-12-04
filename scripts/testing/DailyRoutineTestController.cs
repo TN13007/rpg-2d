@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using RPG2D.Bootstrap;
 using RPG2D.Core;
@@ -41,7 +42,6 @@ namespace RPG2D.Testing
             Label title = new()
             {
                 Text = "Daily Routine Test",
-                ThemeTypeVariation = "HeaderLarge"
             };
             content.AddChild(title);
 
@@ -56,7 +56,7 @@ namespace RPG2D.Testing
                 MaxValue = 1440,
                 Step = 5,
                 Value = 120,
-                SizeFlagsHorizontal = SizeFlags.ExpandFill
+                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
             };
             durationRow.AddChild(_durationInput);
             content.AddChild(durationRow);
@@ -76,10 +76,10 @@ namespace RPG2D.Testing
             content.AddChild(_resultLabel);
         }
 
-        private static Button CreateButton(string label, Callable callable)
+        private static Button CreateButton(string label, Action onPressed)
         {
             Button button = new() { Text = label, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            button.Pressed += () => callable.Call();
+            button.Pressed += onPressed;
             return button;
         }
 
