@@ -1,4 +1,5 @@
 using System;
+using RPG2D.Features.Activity;
 using RPG2D.Features.Character;
 using RPG2D.Features.PlayerData;
 using RPG2D.Features.Shop;
@@ -18,7 +19,8 @@ namespace RPG2D.Core
             CharacterDatabase characterDatabase,
             CharacterData characterData,
             WorldClock worldClock,
-            ShopState shopState
+            ShopState shopState,
+            DailyRoutine dailyRoutine
         )
         {
             ItemDatabase = itemDatabase ?? throw new ArgumentNullException(nameof(itemDatabase));
@@ -36,6 +38,7 @@ namespace RPG2D.Core
 
             WorldClock = worldClock ?? throw new ArgumentNullException(nameof(worldClock));
             ShopState = shopState ?? throw new ArgumentNullException(nameof(shopState));
+            DailyRoutine = dailyRoutine ?? throw new ArgumentNullException(nameof(dailyRoutine));
         }
 
         public ItemDatabase ItemDatabase { get; }
@@ -44,5 +47,6 @@ namespace RPG2D.Core
         public CharacterData CharacterData { get; }
         public WorldClock WorldClock { get; }
         public ShopState ShopState { get; }
+        public DailyRoutine DailyRoutine { get; }
     }
 }
