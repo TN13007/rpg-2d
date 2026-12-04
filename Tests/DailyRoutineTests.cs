@@ -9,7 +9,7 @@ namespace RPG2D.Tests
     public sealed class DailyRoutineTests
     {
         private static (DailyRoutine Routine, WorldClock Clock, PlayerData Player, CharacterRuntimeState Character)
-            CreateRoutine(int day = 1, int minute = 8 * 60, int currency = 0)
+            CreateRoutine(int day = 1, int minute = 7 * 60, int currency = 0)
         {
             CharacterDatabase database = CharacterDatabase.FromJson("""
                 {
@@ -63,7 +63,7 @@ namespace RPG2D.Tests
             ActivityResult result = context.Routine.TryWork();
 
             Assert.Equal(ActivityOutcome.Success, result.Outcome);
-            Assert.Equal(9 * 60, context.Clock.MinuteOfDay);
+            Assert.Equal(7 * 60, context.Clock.MinuteOfDay);
             Assert.Equal(100, context.Character.Energy);
             Assert.Equal(1.2, context.Character.Fatigue, 6);
             Assert.Equal(100, context.Player.Currency);
@@ -72,6 +72,16 @@ namespace RPG2D.Tests
             Assert.Equal(ActivityOutcome.Unavailable, context.Routine.TryWork().Outcome);
             Assert.Equal(100, context.Player.Currency);
             Assert.Equal(1.2, context.Character.Fatigue, 6);
+        }
+
+        [Fact]
+        public void TryWork_OutsideGraceWindowIsUnavailable()
+        {
+            var context = CreateRoutine(minute: 7 * 60 + 11);
+
+            Assert.Equal(ActivityOutcome.Unavailable, context.Routine.TryWork().Outcome);
+            Assert.Equal(7 * 60 + 11, context.Clock.MinuteOfDay);
+            Assert.Equal(0, context.Player.Currency);
         }
 
         [Fact]
@@ -92,7 +102,7 @@ namespace RPG2D.Tests
             ActivityResult result = context.Routine.TryBathe();
 
             Assert.Equal(ActivityOutcome.Success, result.Outcome);
-            Assert.Equal(8 * 60 + 15, context.Clock.MinuteOfDay);
+            Assert.Equal(7 * 60 + 15, context.Clock.MinuteOfDay);
             Assert.Equal(100, context.Character.Cleanliness);
             Assert.Equal(0.5, context.Character.Fatigue, 6);
         }
@@ -114,7 +124,7 @@ namespace RPG2D.Tests
             ActivityResult result = context.Routine.TryWait(37);
 
             Assert.Equal(ActivityOutcome.Success, result.Outcome);
-            Assert.Equal(8 * 60 + 37, context.Clock.MinuteOfDay);
+            Assert.Equal(7 * 60 + 37, context.Clock.MinuteOfDay);
             Assert.Equal(100, context.Character.Energy);
             Assert.Equal(0, context.Character.Fatigue);
         }
@@ -128,7 +138,7 @@ namespace RPG2D.Tests
             ActivityResult result = context.Routine.TryRest(120);
 
             Assert.Equal(ActivityOutcome.Success, result.Outcome);
-            Assert.Equal(10 * 60, context.Clock.MinuteOfDay);
+            Assert.Equal(9 * 60, context.Clock.MinuteOfDay);
             Assert.Equal(85, context.Character.Energy);
         }
 
