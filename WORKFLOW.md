@@ -2,7 +2,7 @@
 
 **Repository:** [TN13007/rpg-2d](https://github.com/TN13007/rpg-2d)  
 **Engine:** Godot 4.7.2 .NET / C#  
-**Last reviewed:** 2026-12-04
+**Last reviewed:** 2026-12-05
 
 This is the single changing project-status and handoff tracker. Do not create separate session logs, status trackers, decision logs or learning trackers. Latest `main` is the implemented baseline; open or unmerged PRs are proposals.
 
@@ -46,6 +46,7 @@ The initial multi-actor presentation baseline is static layered artwork. A bound
 - PR [#54 — token-based ControlLock](https://github.com/TN13007/rpg-2d/pull/54) is merged into `main` at `ecb48fc`. Dialogue and Shop own independent movement-lock tokens; CI includes a real Player/Shop integration runner.
 - PR [#55 — persistent GameSession and WorldClock](https://github.com/TN13007/rpg-2d/pull/55) is merged into `main` at `a615955`; Issue #46 is closed. The persistent session now owns PlayerData, ItemDatabase and WorldClock.
 - PR [#56 — session-scoped ShopState](https://github.com/TN13007/rpg-2d/pull/56) is squash-merged into `main` at `96e2571`; Issue #47 is closed. `GameSession` now owns mutable ShopState; stock remains stable across shop reopen and gameplay scene changes, and purchase mutations occur only after PlayerData accepts the transaction. The PR also adds reciprocal Terminal navigation between the two prototype test scenes.
+- PR [#71 — adult CharacterProfile and runtime state](https://github.com/TN13007/rpg-2d/pull/71) is merged into `main` at `d257414`. Issue #62 is complete. `GameSession` now owns the matching `CharacterDatabase` and `CharacterData`; per-character Energy, Fatigue and Mood state survives gameplay scene changes. Character profile/tag IDs and outfit references reject leading/trailing whitespace. This establishes the runtime-state foundation required by Issue #63.
 
 ## Agent-owned delivery protocol
 
@@ -143,7 +144,7 @@ The visual spike is first because its evidence can change the Outfit and Scenari
 
 GitHub does not expose a native paused Issue state or an existing `on-hold` label in this repository. The deferred Issues therefore remain open with an explicit title/body status note; the two school PRs remain Draft. No history or completed foundation work was deleted.
 
-**Current handoff:** [#62 — adult CharacterProfile and runtime state](https://github.com/TN13007/rpg-2d/issues/62) is under review in [PR #71](https://github.com/TN13007/rpg-2d/pull/71). A code-review pass added CharacterDatabase/CharacterData identity validation, rejected padded stable IDs, expanded regression tests and repaired malformed Markdown in the project-structure document. The PR remains open and unmerged; the updated head must pass CI before it is considered implementation-ready. This work is independent of the unresolved visual-quality decision in #61: it establishes immutable adult profiles, validated trait-tag references, and session-owned Energy/Fatigue/Mood state. It deliberately does not lock in body/proportion variants or a production art pipeline until the owner accepts the visual evidence from [PR #70](https://github.com/TN13007/rpg-2d/pull/70). PR #70 remains open and unmerged; its SVG illustration has not received owner visual approval. After #62, continue through #63–#69 in dependency order and revisit the visual-dependent scope of #61/#66/#67 before committing to production presentation assumptions. Do not create a generic Activity/Condition/Effect/Location/Event framework.
+**Current handoff:** [#62 — adult CharacterProfile and runtime state](https://github.com/TN13007/rpg-2d/issues/62) is complete and merged in [PR #71](https://github.com/TN13007/rpg-2d/pull/71) at `d257414`. The merged implementation provides immutable adult profiles, validated trait-tag references, session-owned per-character Energy/Fatigue/Mood state, and scene-change persistence of the runtime objects and values. Post-merge review confirms the Character feature ownership and session wiring are reflected in `Docs/Architecture/ProjectStructure.md` and `Docs/Architecture/TestingStrategy.md`; this follow-up synchronizes the project snapshot and next handoff. The next implementation task is [#63 — workday, preparation and rest](https://github.com/TN13007/rpg-2d/issues/63), which must reuse `WorldClock`, `PlayerData` and `CharacterRuntimeState` and must not introduce a generic Activity/Condition/Effect/Location/Event framework. PR [#70 — visual composition and Polygon2D rig spike](https://github.com/TN13007/rpg-2d/pull/70) remains open and unmerged; its SVG illustration has not received owner visual approval. Do not encode body/proportion variants or commit to a production art pipeline until the owner accepts the visual evidence. Continue through #64–#69 in dependency order after #63.
 
 **Previous foundation delivery:** PR [#56 — session-scoped ShopState](https://github.com/TN13007/rpg-2d/pull/56) is merged into `main` at `96e2571`; Issue #47 is closed after automated verification and owner playtesting. The owner confirmed Shop stock and player Inventory persist through the tested scene flow.
 
