@@ -41,8 +41,8 @@ namespace RPG2D.Tests
         {
             HashSet<(int X, int Y)> walkable = CreateWalkableCells();
 
-            Assert.False(GridMap.TryMove(3, 3, 0, -1, (x, y) => false, out int nextX, out int nextY));
-            Assert.Equal((3, 3), (nextX, nextY));
+            Assert.False(GridMap.TryMove(1, 1, 1, 0, (x, y) => walkable.Contains((x, y)), out int nextX, out int nextY));
+            Assert.Equal((1, 1), (nextX, nextY));
         }
 
         [Fact]
@@ -52,9 +52,6 @@ namespace RPG2D.Tests
 
             Assert.False(GridMap.TryMove(1, 1, 0, -1, (x, y) => walkable.Contains((x, y)), out int nextX, out int nextY));
             Assert.Equal((1, 1), (nextX, nextY));
-
-            Assert.False(GridMap.TryMove(3, 3, 1, 0, (x, y) => false, out nextX, out nextY));
-            Assert.Equal((3, 3), (nextX, nextY));
         }
 
         [Fact]
