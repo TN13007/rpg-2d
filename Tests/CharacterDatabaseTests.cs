@@ -93,6 +93,28 @@ namespace RPG2D.Tests
         }
 
         [Fact]
+        public void FromJson_WhenProfileIdHasOuterWhitespace_ThrowsJsonException()
+        {
+            string json = ValidManifest.Replace(
+                "\\"id\\": \\"player_ari\\"",
+                "\\"id\\": \\" player_ari \\""
+            );
+
+            Assert.Throws<JsonException>(() => CharacterDatabase.FromJson(json));
+        }
+
+        [Fact]
+        public void FromJson_WhenTagIdHasOuterWhitespace_ThrowsJsonException()
+        {
+            string json = ValidManifest.Replace(
+                "\\"reserved\\", \\"curious\\", \\"quiet\\"",
+                "\\"reserved \\", \\"curious\\", \\"quiet\\""
+            );
+
+            Assert.Throws<JsonException>(() => CharacterDatabase.FromJson(json));
+        }
+
+        [Fact]
         public void FromJson_WhenTagReferenceIsUnknown_ThrowsJsonException()
         {
             string json = ValidManifest.Replace(
