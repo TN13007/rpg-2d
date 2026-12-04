@@ -1,7 +1,7 @@
 using System;
 using RPG2D.Core;
 using RPG2D.Features.Character;
-using RPG2D.Features.PlayerData;
+using PlayerDataState = RPG2D.Features.PlayerData.PlayerData;
 
 namespace RPG2D.Features.Activity
 {
@@ -44,14 +44,14 @@ namespace RPG2D.Features.Activity
         public const int RestEnergyRecovery = 25;
 
         private readonly WorldClock _worldClock;
-        private readonly PlayerData _playerData;
+        private readonly PlayerDataState _playerData;
         private readonly CharacterRuntimeState _playerState;
         private readonly ActivityFatigueCalculator _fatigueCalculator = new();
         private int _lastWorkDay;
 
         public DailyRoutine(
             WorldClock worldClock,
-            PlayerData playerData,
+            PlayerDataState playerData,
             CharacterRuntimeState playerState
         )
         {
