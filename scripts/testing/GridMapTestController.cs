@@ -32,6 +32,8 @@ namespace RPG2D.Testing
 
         private TileMapLayer _groundLayer = null!;
         private Label _positionLabel = null!;
+        [Export] public Vector2I PlayerStartCell { get; set; } = new(1, 1);
+
         private Vector2I _playerCell = new(1, 1);
 
         public override void _Ready()
@@ -43,6 +45,20 @@ namespace RPG2D.Testing
             if (_groundLayer.GetUsedCells().Count == 0)
             {
                 PopulateDefaultMap();
+            }
+
+            _playerCell = PlayerStartCell;
+            if (!IsWalkable(_playerCell.X, _playerCell.Y))
+            {
+                GD.PushWarning($"Player start cell {_playerCell} is blocked or empty. Moving Player to the first walkable cell.");
+                foreach (Vector2I cell in _groundLayer.GetUsedCells())
+                {
+                    if (IsWalkable(cell.X, cell.Y))
+                    {
+                        _playerCell = cell;
+                        break;
+                    }
+                }
             }
 
             CenterMap();
