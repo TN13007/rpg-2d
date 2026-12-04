@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Godot;
 using RPG2D.Bootstrap;
 using RPG2D.Core;
+using RPG2D.Features.Activity;
 using RPG2D.Features.Character;
 using RPG2D.Features.Exploration;
 using RPG2D.Features.Interaction;
@@ -70,6 +71,7 @@ namespace RPG2D.Testing
                 ItemDatabase originalItemDatabase = originalSession.ItemDatabase;
                 WorldClock originalWorldClock = originalSession.WorldClock;
                 ShopState originalShopState = originalSession.ShopState;
+                DailyRoutine originalDailyRoutine = originalSession.DailyRoutine;
                 CharacterDatabase originalCharacterDatabase = originalSession.CharacterDatabase;
                 CharacterData originalCharacterData = originalSession.CharacterData;
                 CharacterRuntimeState originalPlayerCharacterState = originalCharacterData.PlayerState;
@@ -184,6 +186,11 @@ namespace RPG2D.Testing
                     originalShopState,
                     sessionHost.Session.ShopState,
                     "ShopState after changing scenes"
+                );
+                AssertSame(
+                    originalDailyRoutine,
+                    sessionHost.Session.DailyRoutine,
+                    "DailyRoutine after changing scenes"
                 );
                 if (originalShopState.GetStock(integrationShop, "item_a") != 3)
                 {
