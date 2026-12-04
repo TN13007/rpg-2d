@@ -56,7 +56,7 @@ namespace RPG2D.Features.Character
             Profile = profile;
             Energy = MaximumCondition;
             Fatigue = MinimumCondition;
-            Cleanliness = 50;
+            Cleanliness = MaximumCondition;
             WorkSkill = MinimumCondition;
             Mood = CharacterMood.Calm;
         }
