@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "tagIds": [
+    "reserved",
+    "curious",
+    "likes_quiet_places",
+    "prefers_daytime",
+    "no_public_intimacy",
+    "no_uninvited_touch",
+    "direct",
+    "likes_crowded_places"
+  ],
+  "characters": [
+    {
+      "id": "player_ari",
+      "displayName": "Ari",
+      "age": 22,
+      "role": "Player",
+      "personalityTags": ["curious"],
+      "preferenceTags": ["likes_quiet_places"],
+      "boundaryTags": ["no_public_intimacy", "no_uninvited_touch"]
+    },
+    {
+      "id": "npc_mina",
+      "displayName": "Mina",
+      "age": 24,
+      "role": "Npc",
+      "personalityTags": ["reserved"],
+      "preferenceTags": ["likes_quiet_places", "prefers_daytime"],
+      "boundaryTags": ["no_public_intimacy"]
+    },
+    {
+      "id": "npc_jules",
+      "displayName": "Jules",
+      "age": 25,
+      "role": "Npc",
+      "personalityTags": ["direct", "curious"],
+      "preferenceTags": ["likes_crowded_places"],
+      "boundaryTags": ["no_uninvited_touch"]
+    }
+  ]
+}

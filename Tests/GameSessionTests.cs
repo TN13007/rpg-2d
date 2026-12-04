@@ -1,4 +1,5 @@
 using RPG2D.Core;
+using RPG2D.Features.Character;
 using RPG2D.Features.PlayerData;
 using RPG2D.Features.Shop;
 using PlayerDataState = RPG2D.Features.PlayerData.PlayerData;
@@ -8,45 +9,101 @@ namespace RPG2D.Tests
 {
     public sealed class GameSessionTests
     {
+        private static CharacterDatabase CreateCharacterDatabase()
+        {
+            return CharacterDatabase.FromJson("""
+                {
+                  "schemaVersion": 1,
+                  "tagIds": [],
+                  "characters": [
+                    {
+                      "id": "player_test",
+                      "displayName": "Player",
+                      "age": 20,
+                      "role": "Player",
+                      "personalityTags": [],
+                      "preferenceTags": [],
+                      "boundaryTags": []
+                    }
+                  ]
+                }
+                """);
+        }
+
         [Fact]
         public void Constructor_WhenGivenRuntimeObjects_RetainsTheSameReferences()
         {
             ItemDatabase itemDatabase = ItemDatabase.FromJson(
-                "{\"schemaVersion\":1,\"items\":[]}"
+                """{"schemaVersion":1,"items":[]}"""
             );
             PlayerDataState playerData = new();
+            CharacterDatabase characterDatabase = CreateCharacterDatabase();
+            CharacterData characterData = new(characterDatabase);
             WorldClock worldClock = new(dayIndex: 2, minuteOfDay: 480);
-
             ShopState shopState = new();
-            GameSession session = new(itemDatabase, playerData, worldClock, shopState);
+
+            GameSession session = new(
+                itemDatabase,
+                playerData,
+                characterDatabase,
+                characterData,
+                worldClock,
+                shopState
+            );
 
             Assert.Same(itemDatabase, session.ItemDatabase);
             Assert.Same(playerData, session.PlayerData);
+            Assert.Same(characterDatabase, session.CharacterDatabase);
+            Assert.Same(characterData, session.CharacterData);
             Assert.Same(worldClock, session.WorldClock);
             Assert.Same(shopState, session.ShopState);
+        }
+
+        [Fact]
+        public void Constructor_WhenCharacterDataUsesDifferentDatabase_ThrowsArgumentException()
+        {
+            ItemDatabase itemDatabase = ItemDatabase.FromJson(
+                """{"schemaVersion":1,"items":[]}"""
+            );
+            PlayerDataState playerData = new();
+            CharacterDatabase sessionDatabase = CreateCharacterDatabase();
+            CharacterDatabase runtimeDatabase = CreateCharacterDatabase();
+            CharacterData characterData = new(runtimeDatabase);
+
+            Assert.Throws<System.ArgumentException>(() =>
+                new GameSession(
+                    itemDatabase,
+                    playerData,
+                    sessionDatabase,
+                    characterData,
+                    new WorldClock(),
+                    new ShopState()
+                ));
         }
 
         [Fact]
         public void Constructor_WhenRequiredReferenceIsNull_ThrowsArgumentNullException()
         {
             ItemDatabase itemDatabase = ItemDatabase.FromJson(
-                "{\"schemaVersion\":1,\"items\":[]}"
+                """{"schemaVersion":1,"items":[]}"""
             );
             PlayerDataState playerData = new();
+            CharacterDatabase characterDatabase = CreateCharacterDatabase();
+            CharacterData characterData = new(characterDatabase);
             WorldClock worldClock = new();
 
-            Assert.Throws<System.ArgumentNullException>(
-                () => new GameSession(null!, playerData, worldClock, new ShopState())
-            );
-            Assert.Throws<System.ArgumentNullException>(
-                () => new GameSession(itemDatabase, null!, worldClock, new ShopState())
-            );
-            Assert.Throws<System.ArgumentNullException>(
-                () => new GameSession(itemDatabase, playerData, null!, new ShopState())
-            );
-            Assert.Throws<System.ArgumentNullException>(
-                () => new GameSession(itemDatabase, playerData, worldClock, null!)
-            );
+            Assert.Throws<System.ArgumentNullException>(() =>
+                new GameSession(null!, playerData, characterDatabase, characterData, worldClock, new ShopState()));
+            Assert.Throws<System.ArgumentNullException>(() =>
+                new GameSession(itemDatabase, null!, characterDatabase, characterData, worldClock, new ShopState()));
+            Assert.Throws<System.ArgumentNullException>(() =>
+                new GameSession(itemDatabase, playerData, null!, characterData, worldClock, new ShopState()));
+            Assert.Throws<System.ArgumentNullException>(() =>
+                new GameSession(itemDatabase, playerData, characterDatabase, null!, worldClock, new ShopState()));
+            Assert.Throws<System.ArgumentNullException>(() =>
+                new GameSession(itemDatabase, playerData, characterDatabase, characterData, null!, new ShopState()));
+            Assert.Throws<System.ArgumentNullException>(() =>
+                new GameSession(itemDatabase, playerData, characterDatabase, characterData, worldClock, null!));
         }
     }
 }

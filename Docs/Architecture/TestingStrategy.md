@@ -133,3 +133,8 @@ Both prototype gameplay scenes provide a reciprocal Terminal route so the player
 The scene at `scenes/prototypes/character_composition_spike.tscn` is isolated and is not the configured main scene or part of the game flow. Open and run it directly in Godot 4.7.2 .NET (F6); its controls and comparison notes are in `docs/features/character_composition_spike.md`.
 
 CI launches this exact scene headlessly after the .NET build. This catches scene/resource loading and script startup failures, but it cannot assess visual readability, draw order, pose quality, triangle stretching or mesh gaps. Those observations still require an in-editor visual review and must be recorded separately from the automated smoke result.
+
+
+## Character profile and runtime-state tests
+
+The CharacterDatabase unit tests load authored JSON without Godot rendering and verify required adult ages, exactly one Player profile, unique profile/tag IDs and known tag references. CharacterData tests verify independent per-character state, bounded Energy/Fatigue mutation (0–100, reject rather than clamp), finite Mood values, current outfit reference handling and immutable status snapshots. The GameSession scene-change integration runner mutates the player's Energy before changing scenes and verifies the same CharacterDatabase, CharacterData and Player runtime-state references and values remain available afterward.
