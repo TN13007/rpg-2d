@@ -108,13 +108,13 @@ namespace RPG2D.Tests
         }
 
         [Fact]
-        public void TryBathe_CanBeRepeatedOnlyWhenThereIsSomethingToChange()
+        public void TryBathe_CanBeRepeatedWithoutDailyLimit()
         {
             var context = CreateRoutine();
-            Assert.True(context.Character.TryChangeCleanliness(-50));
             Assert.True(context.Routine.TryBathe().Succeeded);
-            Assert.Equal(ActivityOutcome.Unavailable, context.Routine.TryBathe().Outcome);
-            Assert.Equal(7 * 60 + 15, context.Clock.MinuteOfDay);
+            Assert.True(context.Routine.TryBathe().Succeeded);
+            Assert.Equal(7 * 60 + 30, context.Clock.MinuteOfDay);
+            Assert.Equal(1.0, context.Character.Fatigue, 6);
         }
 
         [Fact]
