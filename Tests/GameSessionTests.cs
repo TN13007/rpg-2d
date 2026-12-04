@@ -99,15 +99,15 @@ namespace RPG2D.Tests
             DailyRoutine dailyRoutine = new(worldClock, playerData, characterData.PlayerState);
 
             Assert.Throws<System.ArgumentNullException>(() =>
-                new GameSession(null!, playerData, characterDatabase, characterData, worldClock, new ShopState(), null!));
+                new GameSession(null!, playerData, characterDatabase, characterData, worldClock, new ShopState(), dailyRoutine));
             Assert.Throws<System.ArgumentNullException>(() =>
-                new GameSession(itemDatabase, null!, characterDatabase, characterData, worldClock, new ShopState()));
+                new GameSession(itemDatabase, null!, characterDatabase, characterData, worldClock, new ShopState(), dailyRoutine));
             Assert.Throws<System.ArgumentNullException>(() =>
-                new GameSession(itemDatabase, playerData, null!, characterData, worldClock, new ShopState()));
+                new GameSession(itemDatabase, playerData, null!, characterData, worldClock, new ShopState(), dailyRoutine));
             Assert.Throws<System.ArgumentNullException>(() =>
-                new GameSession(itemDatabase, playerData, characterDatabase, null!, worldClock, new ShopState()));
+                new GameSession(itemDatabase, playerData, characterDatabase, null!, worldClock, new ShopState(), dailyRoutine));
             Assert.Throws<System.ArgumentNullException>(() =>
-                new GameSession(itemDatabase, playerData, characterDatabase, characterData, null!, new ShopState()));
+                new GameSession(itemDatabase, playerData, characterDatabase, characterData, null!, new ShopState(), dailyRoutine));
             Assert.Throws<System.ArgumentNullException>(() =>
                 new GameSession(itemDatabase, playerData, characterDatabase, characterData, worldClock, new ShopState(), null!));
         }
