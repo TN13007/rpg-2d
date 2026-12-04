@@ -137,6 +137,16 @@ namespace RPG2D.Tests
         }
 
         [Fact]
+        public void TrySetCurrentOutfitId_WhenReferenceHasOuterWhitespace_RejectsMutation()
+        {
+            CharacterRuntimeState playerState = CreateCharacterData().PlayerState;
+
+            Assert.False(playerState.TrySetCurrentOutfitId(" outfit_casual"));
+            Assert.False(playerState.TrySetCurrentOutfitId("outfit_casual "));
+            Assert.Null(playerState.CurrentOutfitId);
+        }
+
+        [Fact]
         public void GetSnapshot_ReturnsReadOnlyCopyOfCurrentStatus()
         {
             CharacterRuntimeState playerState = CreateCharacterData().PlayerState;
