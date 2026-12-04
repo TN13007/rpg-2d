@@ -28,25 +28,24 @@ namespace RPG2D.Features.Activity
     }
 
     /// <summary>
-    /// Implements the three concrete daily activities required by the first date journey.
-    /// This is deliberately not a generic activity registry or effect executor.
+    /// Concrete actions for the current playable slice. No generic activity framework.
     /// </summary>
     public sealed class DailyRoutine
     {
-        public const int WorkDurationMinutes = 8 * 60;
-        public const int WorkEnergyCost = 30;
-        public const int WorkCurrencyReward = 120;
+        public static readonly ActivityDefinition WorkActivity =
+            new("work", "Work", 60, 1.3);
+        public static readonly ActivityDefinition BathActivity =
+            new("bathe", "Bathe", 15, 1.5);
+
+        public const int WorkCurrencyReward = 100;
         public const int WorkSkillReward = 5;
-        public const int PreparationDurationMinutes = 30;
-        public const int PreparationEnergyCost = 5;
-        public const int RestWakeMinute = 7 * 60;
-        public const int RestFatigueRecovery = 40;
+        public const int RestEnergyRecovery = 25;
 
         private readonly WorldClock _worldClock;
         private readonly PlayerData _playerData;
         private readonly CharacterRuntimeState _playerState;
+        private readonly ActivityFatigueCalculator _fatigueCalculator = new();
         private int _lastWorkDay;
-        private int _preparedDay;
 
         public DailyRoutine(
             WorldClock worldClock,
@@ -59,84 +58,85 @@ namespace RPG2D.Features.Activity
             _playerState = playerState ?? throw new ArgumentNullException(nameof(playerState));
         }
 
-        public bool IsPreparedForDate => _preparedDay == _worldClock.DayIndex;
-
         public ActivityResult TryWork(bool confirmed = true)
         {
             if (!confirmed)
-            {
                 return Result(ActivityOutcome.Cancelled, "Ca làm đã được hủy.");
-            }
 
             if (_lastWorkDay == _worldClock.DayIndex)
-            {
                 return Result(ActivityOutcome.Unavailable, "Bạn đã hoàn thành ca làm hôm nay.");
-            }
 
-            if (_playerState.Energy < WorkEnergyCost)
-            {
-                return Result(ActivityOutcome.InsufficientResources, "Không đủ Energy để bắt đầu ca làm.");
-            }
+            if (_playerData.Currency > int.MaxValue - WorkCurrencyReward)
+                return Result(ActivityOutcome.InvalidState, "Không thể cộng thêm tiền thưởng.");
 
-            if (_playerData.Currency > int.MaxValue - WorkCurrencyReward ||
-                _playerState.WorkSkill > CharacterRuntimeState.MaximumCondition - WorkSkillReward)
-            {
-                return Result(ActivityOutcome.InvalidState, "Phần thưởng vượt giới hạn trạng thái hiện tại.");
-            }
+            if (_playerState.WorkSkill > CharacterRuntimeState.MaximumCondition - WorkSkillReward)
+                return Result(ActivityOutcome.InvalidState, "Work Skill đã đạt giới hạn.");
 
-            _worldClock.Advance(WorkDurationMinutes);
-            _playerState.TryChangeEnergy(-WorkEnergyCost);
+            double fatigue = _fatigueCalculator.Calculate(
+                WorkActivity,
+                WorkActivity.DurationMinutes);
+
+            _worldClock.Advance(WorkActivity.DurationMinutes);
+            _playerState.AddFatigue(fatigue);
             _playerData.TryAddCurrency(WorkCurrencyReward);
             _playerState.TryChangeWorkSkill(WorkSkillReward);
             _lastWorkDay = _worldClock.DayIndex;
 
-            return Result(ActivityOutcome.Success, "Hoàn thành ca làm: nhận 120 tiền và tăng Work Skill 5 điểm.");
+            return Result(
+                ActivityOutcome.Success,
+                $"Hoàn thành ca làm: +{WorkCurrencyReward} Currency, +{WorkSkillReward} Work Skill."
+            );
         }
 
-        public ActivityResult TryPrepare(bool confirmed = true)
+        public ActivityResult TryBathe(bool confirmed = true)
         {
             if (!confirmed)
-            {
-                return Result(ActivityOutcome.Cancelled, "Chuẩn bị đã được hủy.");
-            }
+                return Result(ActivityOutcome.Cancelled, "Đã hủy việc tắm rửa.");
 
-            if (IsPreparedForDate)
-            {
-                return Result(ActivityOutcome.Unavailable, "Bạn đã chuẩn bị xong cho hôm nay.");
-            }
+            if (_playerState.Cleanliness == CharacterRuntimeState.MaximumCondition)
+                return Result(ActivityOutcome.Unavailable, "Bạn đã sạch sẽ.");
 
-            if (_playerState.Energy < PreparationEnergyCost)
-            {
-                return Result(ActivityOutcome.InsufficientResources, "Không đủ Energy để chuẩn bị.");
-            }
+            double fatigue = _fatigueCalculator.Calculate(
+                BathActivity,
+                BathActivity.DurationMinutes);
 
-            _worldClock.Advance(PreparationDurationMinutes);
-            _playerState.TryChangeEnergy(-PreparationEnergyCost);
-            _preparedDay = _worldClock.DayIndex;
+            _worldClock.Advance(BathActivity.DurationMinutes);
+            _playerState.AddFatigue(fatigue);
+            _playerState.TryChangeCleanliness(
+                CharacterRuntimeState.MaximumCondition - _playerState.Cleanliness);
 
-            return Result(ActivityOutcome.Success, "Đã tắm rửa và chuẩn bị xong cho buổi hẹn hôm nay.");
+            return Result(ActivityOutcome.Success, "Đã tắm rửa. Độ sạch sẽ được phục hồi.");
         }
 
-        public ActivityResult TryRest(bool confirmed = true)
+        public ActivityResult TryWait(int durationMinutes, bool confirmed = true)
         {
             if (!confirmed)
-            {
-                return Result(ActivityOutcome.Cancelled, "Nghỉ ngơi đã được hủy.");
-            }
+                return Result(ActivityOutcome.Cancelled, "Đã hủy chờ đợi.");
+            if (durationMinutes <= 0)
+                return Result(ActivityOutcome.InvalidState, "Thời lượng chờ phải lớn hơn 0.");
 
-            int minutesUntilTomorrow = WorldClock.MinutesPerDay - _worldClock.MinuteOfDay;
-            int minutesUntilWake = minutesUntilTomorrow + RestWakeMinute;
+            _worldClock.Advance(durationMinutes);
+            return Result(ActivityOutcome.Success, $"Đã chờ {durationMinutes} phút.");
+        }
 
-            // Advance first: overflow is rejected before any character state is mutated.
-            _worldClock.Advance(minutesUntilWake);
+        public ActivityResult TryRest(int durationMinutes = 480, bool confirmed = true)
+        {
+            if (!confirmed)
+                return Result(ActivityOutcome.Cancelled, "Đã hủy nghỉ ngơi.");
+            if (durationMinutes <= 0)
+                return Result(ActivityOutcome.InvalidState, "Thời lượng nghỉ phải lớn hơn 0.");
 
-            int energyRecovery = CharacterRuntimeState.MaximumCondition - _playerState.Energy;
-            int fatigueRecovery = Math.Min(RestFatigueRecovery, _playerState.Fatigue);
+            _worldClock.Advance(durationMinutes);
+
+            int energyRecovery = Math.Min(
+                RestEnergyRecovery,
+                CharacterRuntimeState.MaximumCondition - _playerState.Energy);
             _playerState.TryChangeEnergy(energyRecovery);
-            _playerState.TryChangeFatigue(-fatigueRecovery);
-            _preparedDay = 0;
 
-            return Result(ActivityOutcome.Success, "Bạn đã nghỉ ngơi. Ngày mới bắt đầu lúc 07:00.");
+            return Result(
+                ActivityOutcome.Success,
+                $"Đã nghỉ {durationMinutes} phút. Energy +{energyRecovery}."
+            );
         }
 
         private static ActivityResult Result(ActivityOutcome outcome, string message)
