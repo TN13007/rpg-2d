@@ -19,6 +19,7 @@ namespace RPG2D.Features.Character
             string characterId,
             int energy,
             int fatigue,
+            int workSkill,
             CharacterMood mood,
             string? currentOutfitId
         )
@@ -26,6 +27,7 @@ namespace RPG2D.Features.Character
             CharacterId = characterId;
             Energy = energy;
             Fatigue = fatigue;
+            WorkSkill = workSkill;
             Mood = mood;
             CurrentOutfitId = currentOutfitId;
         }
@@ -33,6 +35,7 @@ namespace RPG2D.Features.Character
         public string CharacterId { get; }
         public int Energy { get; }
         public int Fatigue { get; }
+        public int WorkSkill { get; }
         public CharacterMood Mood { get; }
         public string? CurrentOutfitId { get; }
     }
@@ -50,12 +53,14 @@ namespace RPG2D.Features.Character
             Profile = profile;
             Energy = MaximumCondition;
             Fatigue = MinimumCondition;
+            WorkSkill = MinimumCondition;
             Mood = CharacterMood.Calm;
         }
 
         public CharacterProfile Profile { get; }
         public int Energy { get; private set; }
         public int Fatigue { get; private set; }
+        public int WorkSkill { get; private set; }
         public CharacterMood Mood { get; private set; }
         public string? CurrentOutfitId { get; private set; }
 
@@ -80,6 +85,18 @@ namespace RPG2D.Features.Character
             }
 
             Fatigue = (int)nextFatigue;
+            return true;
+        }
+
+        public bool TryChangeWorkSkill(int amount)
+        {
+            long nextSkill = (long)WorkSkill + amount;
+            if (nextSkill < MinimumCondition || nextSkill > MaximumCondition)
+            {
+                return false;
+            }
+
+            WorkSkill = (int)nextSkill;
             return true;
         }
 
@@ -113,6 +130,7 @@ namespace RPG2D.Features.Character
                 Profile.Id,
                 Energy,
                 Fatigue,
+                WorkSkill,
                 Mood,
                 CurrentOutfitId
             );
