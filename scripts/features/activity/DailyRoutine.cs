@@ -113,11 +113,6 @@ namespace RPG2D.Features.Activity
                 return Result(ActivityOutcome.Cancelled, "Đã hủy việc tắm rửa.");
             }
 
-            if (_playerState.Cleanliness == CharacterRuntimeState.MaximumCondition)
-            {
-                return Result(ActivityOutcome.Unavailable, "Bạn đã sạch sẽ.");
-            }
-
             double fatigue = _fatigueCalculator.Calculate(
                 BathActivity,
                 BathActivity.DurationMinutes);
