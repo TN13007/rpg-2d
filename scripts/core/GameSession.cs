@@ -26,6 +26,14 @@ namespace RPG2D.Core
             CharacterDatabase = characterDatabase ??
                 throw new ArgumentNullException(nameof(characterDatabase));
             CharacterData = characterData ?? throw new ArgumentNullException(nameof(characterData));
+            if (!ReferenceEquals(CharacterDatabase, CharacterData.Database))
+            {
+                throw new ArgumentException(
+                    "CharacterData must be created from the same CharacterDatabase owned by this session.",
+                    nameof(characterData)
+                );
+            }
+
             WorldClock = worldClock ?? throw new ArgumentNullException(nameof(worldClock));
             ShopState = shopState ?? throw new ArgumentNullException(nameof(shopState));
         }
