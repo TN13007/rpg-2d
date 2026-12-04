@@ -99,6 +99,29 @@ namespace RPG2D.Tests
         }
 
         [Fact]
+        public void TryChangeWorkSkill_WhenValueRemainsInRange_UpdatesSkillAndSnapshot()
+        {
+            CharacterRuntimeState playerState = CreateCharacterData().PlayerState;
+
+            Assert.True(playerState.TryChangeWorkSkill(5));
+            Assert.Equal(5, playerState.WorkSkill);
+
+            CharacterStatusSnapshot snapshot = playerState.GetSnapshot();
+            Assert.Equal(5, snapshot.WorkSkill);
+        }
+
+        [Theory]
+        [InlineData(-1)]
+        [InlineData(101)]
+        public void TryChangeWorkSkill_WhenValueWouldLeaveRange_RejectsMutation(int amount)
+        {
+            CharacterRuntimeState playerState = CreateCharacterData().PlayerState;
+
+            Assert.False(playerState.TryChangeWorkSkill(amount));
+            Assert.Equal(0, playerState.WorkSkill);
+        }
+
+        [Fact]
         public void TrySetMood_WhenValueIsDeclared_UpdatesMood()
         {
             CharacterRuntimeState playerState = CreateCharacterData().PlayerState;
