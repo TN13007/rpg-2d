@@ -16,9 +16,9 @@ config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
+
 GameSessionHost="*res://scripts/bootstrap/GameSessionHost.cs"
 GameSessionIntegrationTestRunner="*res://scripts/testing/GameSessionIntegrationTestRunner.cs"
-
 ControlLockIntegrationTestRunner="*res://scripts/testing/ControlLockIntegrationTestRunner.cs"
 
 [display]
@@ -79,8 +79,8 @@ interaction_confirm={
 
 [layer_names]
 
-2d_physics/layer_1 = "World"
-2d_physics/layer_2 = "Interaction"
+2d_physics/layer_1="World"
+2d_physics/layer_2="Interaction"
 
 [physics]
 
