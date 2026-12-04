@@ -65,7 +65,7 @@ RPG-2D/
 
 ## Session and time ownership
 
-`GameSessionHost` is the persistent Godot autoload that creates one `GameSession` for the application lifetime. `GameSession` holds references to the shared `PlayerData`, `ItemDatabase`, `WorldClock` and session-scoped `ShopState`; it does not create, locate or coordinate services. Each gameplay scene with a Player uses `GameplaySceneRoot` to obtain the session once and inject only the required dependencies into `PlayerInteractionController`. Feature controllers do not look up autoloads or global services. `WorldClock` uses a one-based day index and integer minute-of-day; it advances only through explicit `Advance(int minutes)` calls and is independent of `SceneTree.Paused`.
+`GameSessionHost` is the persistent Godot autoload that creates one `GameSession` for the application lifetime. `GameSession` holds references to the shared `PlayerData`, `ItemDatabase`, `CharacterDatabase`, its matching `CharacterData`, `WorldClock` and session-scoped `ShopState`; it does not create, locate or coordinate services. Each gameplay scene with a Player uses `GameplaySceneRoot` to obtain the session once and inject only the required dependencies into `PlayerInteractionController`. Feature controllers do not look up autoloads or global services. `WorldClock` uses a one-based day index and integer minute-of-day; it advances only through explicit `Advance(int minutes)` calls and is independent of `SceneTree.Paused`.
 
 ## Responsibilities
 
