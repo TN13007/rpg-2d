@@ -133,8 +133,9 @@ namespace RPG2D.Tests
         public void FromJson_WhenMultiplePlayerProfilesExist_ThrowsJsonException()
         {
             string json = ValidManifest.Replace(
-                "\"id\": \"npc_mina\",\n                  \"displayName\": \"Mina\",\n                  \"age\": 24,\n                  \"role\": \"Npc\"",
-                "\"id\": \"npc_mina\",\n                  \"displayName\": \"Mina\",\n                  \"age\": 24,\n                  \"role\": \"Player\""
+                "\"role\": \"Npc\"",
+                "\"role\": \"Player\"",
+                System.StringComparison.Ordinal
             );
 
             Assert.Throws<JsonException>(() => CharacterDatabase.FromJson(json));
