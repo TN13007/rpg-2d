@@ -117,7 +117,9 @@ namespace RPG2D.Features.Character
             for (int index = 0; index < manifest.TagIds.Count; index++)
             {
                 string? tagId = manifest.TagIds[index];
-                if (string.IsNullOrWhiteSpace(tagId) || !knownTagIds.Add(tagId))
+                if (string.IsNullOrWhiteSpace(tagId) ||
+                    !string.Equals(tagId, tagId.Trim(), StringComparison.Ordinal) ||
+                    !knownTagIds.Add(tagId))
                 {
                     throw new JsonException(
                         "Character tag ID at index " + index + " is empty or duplicated."
@@ -134,6 +136,7 @@ namespace RPG2D.Features.Character
                 CharacterProfileManifest? profileData = manifest.Characters[index];
                 if (profileData == null ||
                     string.IsNullOrWhiteSpace(profileData.Id) ||
+                    !string.Equals(profileData.Id, profileData.Id.Trim(), StringComparison.Ordinal) ||
                     string.IsNullOrWhiteSpace(profileData.DisplayName) ||
                     !profileData.Age.HasValue ||
                     profileData.Age.Value < 18 ||
