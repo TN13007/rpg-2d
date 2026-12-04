@@ -96,7 +96,9 @@ namespace RPG2D.Features.Character
 
         public bool TrySetCurrentOutfitId(string? outfitId)
         {
-            if (outfitId != null && string.IsNullOrWhiteSpace(outfitId))
+            if (outfitId != null &&
+                (string.IsNullOrWhiteSpace(outfitId) ||
+                 !string.Equals(outfitId, outfitId.Trim(), StringComparison.Ordinal)))
             {
                 return false;
             }
