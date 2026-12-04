@@ -34,7 +34,7 @@ namespace RPG2D.Tests
         public void Constructor_WhenGivenRuntimeObjects_RetainsTheSameReferences()
         {
             ItemDatabase itemDatabase = ItemDatabase.FromJson(
-                "{\"schemaVersion\":1,\"items\":[]}"
+                """{"schemaVersion":1,"items":[]}"""
             );
             PlayerDataState playerData = new();
             CharacterDatabase characterDatabase = CreateCharacterDatabase();
@@ -63,7 +63,7 @@ namespace RPG2D.Tests
         public void Constructor_WhenCharacterDataUsesDifferentDatabase_ThrowsArgumentException()
         {
             ItemDatabase itemDatabase = ItemDatabase.FromJson(
-                "{\\"schemaVersion\\":1,\\"items\\":[]}"
+                """{"schemaVersion":1,"items":[]}"""
             );
             PlayerDataState playerData = new();
             CharacterDatabase sessionDatabase = CreateCharacterDatabase();
@@ -85,7 +85,7 @@ namespace RPG2D.Tests
         public void Constructor_WhenRequiredReferenceIsNull_ThrowsArgumentNullException()
         {
             ItemDatabase itemDatabase = ItemDatabase.FromJson(
-                "{\"schemaVersion\":1,\"items\":[]}"
+                """{"schemaVersion":1,"items":[]}"""
             );
             PlayerDataState playerData = new();
             CharacterDatabase characterDatabase = CreateCharacterDatabase();
