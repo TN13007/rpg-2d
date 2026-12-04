@@ -37,6 +37,8 @@ namespace RPG2D.Features.Activity
         public static readonly ActivityDefinition BathActivity =
             new("bathe", "Bathe", 15, 1.5);
 
+        public const int WorkStartMinute = 7 * 60;
+        public const int WorkStartGraceMinutes = 10;
         public const int WorkCurrencyReward = 100;
         public const int WorkSkillReward = 5;
         public const int RestEnergyRecovery = 25;
@@ -66,6 +68,11 @@ namespace RPG2D.Features.Activity
             if (_lastWorkDay == _worldClock.DayIndex)
                 return Result(ActivityOutcome.Unavailable, "Bạn đã hoàn thành ca làm hôm nay.");
 
+            int earliestStart = WorkStartMinute - WorkStartGraceMinutes;
+            int latestStart = WorkStartMinute + WorkStartGraceMinutes;
+            if (_worldClock.MinuteOfDay < earliestStart || _worldClock.MinuteOfDay > latestStart)
+                return Result(ActivityOutcome.Unavailable, "Ca làm bắt đầu lúc 07:00, có dung sai 10 phút.");
+
             if (_playerData.Currency > int.MaxValue - WorkCurrencyReward)
                 return Result(ActivityOutcome.InvalidState, "Không thể cộng thêm tiền thưởng.");
 
@@ -76,11 +83,12 @@ namespace RPG2D.Features.Activity
                 WorkActivity,
                 WorkActivity.DurationMinutes);
 
+            int workDay = _worldClock.DayIndex;
             _worldClock.Advance(WorkActivity.DurationMinutes);
             _playerState.AddFatigue(fatigue);
             _playerData.TryAddCurrency(WorkCurrencyReward);
             _playerState.TryChangeWorkSkill(WorkSkillReward);
-            _lastWorkDay = _worldClock.DayIndex;
+            _lastWorkDay = workDay;
 
             return Result(
                 ActivityOutcome.Success,
