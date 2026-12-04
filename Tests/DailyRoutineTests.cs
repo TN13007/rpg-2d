@@ -88,6 +88,7 @@ namespace RPG2D.Tests
         public void TryBathe_ChangesCleanlinessAndAdvancesTime()
         {
             var context = CreateRoutine();
+            Assert.True(context.Character.TryChangeCleanliness(-50));
             ActivityResult result = context.Routine.TryBathe();
 
             Assert.Equal(ActivityOutcome.Success, result.Outcome);
@@ -100,6 +101,7 @@ namespace RPG2D.Tests
         public void TryBathe_CanBeRepeatedOnlyWhenThereIsSomethingToChange()
         {
             var context = CreateRoutine();
+            Assert.True(context.Character.TryChangeCleanliness(-50));
             Assert.True(context.Routine.TryBathe().Succeeded);
             Assert.Equal(ActivityOutcome.Unavailable, context.Routine.TryBathe().Outcome);
             Assert.Equal(8 * 60 + 15, context.Clock.MinuteOfDay);
