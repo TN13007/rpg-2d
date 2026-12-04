@@ -4,6 +4,7 @@ using Godot;
 using RPG2D.Bootstrap;
 using RPG2D.Features.Exploration;
 using RPG2D.Features.Interaction;
+using GridMapRules = RPG2D.Features.Exploration.GridMap;
 
 namespace RPG2D.Testing
 {
@@ -250,7 +251,7 @@ namespace RPG2D.Testing
 
         private void MovePlayer(Vector2I direction)
         {
-            if (!GridMap.TryMove(
+            if (!GridMapRules.TryMove(
                 _playerCell.X,
                 _playerCell.Y,
                 direction.X,
