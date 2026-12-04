@@ -126,7 +126,7 @@ namespace RPG2D.Tests
             Assert.Equal(ActivityOutcome.Success, result.Outcome);
             Assert.Equal(7 * 60 + 37, context.Clock.MinuteOfDay);
             Assert.Equal(100, context.Character.Energy);
-            Assert.Equal(0, context.Character.Fatigue);
+            Assert.Equal(0.0, context.Character.Fatigue);
         }
 
         [Fact]
