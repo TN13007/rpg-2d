@@ -145,7 +145,7 @@ namespace RPG2D.Testing
                 );
                 VerifyTerminalDialogue(
                     sceneTree,
-                    "Terminal",
+                    "GroundLayer/WorldObjects/Terminal",
                     "player_movement_terminal",
                     "PlayerMovementTest"
                 );
