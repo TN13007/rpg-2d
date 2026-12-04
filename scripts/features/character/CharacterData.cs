@@ -129,6 +129,7 @@ namespace RPG2D.Features.Character
         public CharacterData(CharacterDatabase characterDatabase)
         {
             ArgumentNullException.ThrowIfNull(characterDatabase);
+            Database = characterDatabase;
 
             CharacterRuntimeState? playerState = null;
             foreach (CharacterProfile profile in characterDatabase.Profiles)
@@ -151,6 +152,8 @@ namespace RPG2D.Features.Character
 
             _playerState = playerState;
         }
+
+        public CharacterDatabase Database { get; }
 
         public CharacterRuntimeState PlayerState => _playerState;
 
