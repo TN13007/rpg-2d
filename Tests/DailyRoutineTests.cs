@@ -32,159 +32,123 @@ namespace RPG2D.Tests
             return (new DailyRoutine(clock, player, character), clock, player, character);
         }
 
+        [Theory]
+        [InlineData(2.8, 5, 0.6)]
+        [InlineData(2.8, 30, 3.6)]
+        [InlineData(1.3, 60, 1.2)]
+        [InlineData(1.0, 30, 0)]
+        [InlineData(0.5, 30, 0)]
+        [InlineData(5.0, 30, 8)]
+        public void FatigueCalculator_UsesMetAndActualDuration(
+            double met,
+            int minutes,
+            double expected)
+        {
+            Assert.Equal(expected, new ActivityFatigueCalculator().Calculate(met, minutes), 6);
+        }
+
         [Fact]
-        public void TryWork_WhenConfirmed_AdvancesTimeConsumesEnergyAndGrantsRewardsExactlyOnce()
+        public void FatigueCalculator_RejectsInvalidInputs()
+        {
+            ActivityFatigueCalculator calculator = new();
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => calculator.Calculate(-1, 10));
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => calculator.Calculate(double.NaN, 10));
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => calculator.Calculate(2, -1));
+        }
+
+        [Fact]
+        public void TryWork_AdvancesOneHourAddsFatigueAndGrantsRewardOnce()
         {
             var context = CreateRoutine();
             ActivityResult result = context.Routine.TryWork();
 
             Assert.Equal(ActivityOutcome.Success, result.Outcome);
-            Assert.Equal(1, context.Clock.DayIndex);
-            Assert.Equal(16 * 60, context.Clock.MinuteOfDay);
-            Assert.Equal(70, context.Character.Energy);
-            Assert.Equal(120, context.Player.Currency);
+            Assert.Equal(9 * 60, context.Clock.MinuteOfDay);
+            Assert.Equal(100, context.Character.Energy);
+            Assert.Equal(1.2, context.Character.Fatigue, 6);
+            Assert.Equal(100, context.Player.Currency);
             Assert.Equal(5, context.Character.WorkSkill);
 
-            ActivityResult repeated = context.Routine.TryWork();
-            Assert.Equal(ActivityOutcome.Unavailable, repeated.Outcome);
-            Assert.Equal(16 * 60, context.Clock.MinuteOfDay);
-            Assert.Equal(120, context.Player.Currency);
-            Assert.Equal(5, context.Character.WorkSkill);
+            Assert.Equal(ActivityOutcome.Unavailable, context.Routine.TryWork().Outcome);
+            Assert.Equal(100, context.Player.Currency);
+            Assert.Equal(1.2, context.Character.Fatigue, 6);
         }
 
         [Fact]
-        public void TryWork_WhenCancelled_DoesNotMutateAnyState()
+        public void TryWork_WhenCancelledDoesNotChangeState()
         {
             var context = CreateRoutine();
-            ActivityResult result = context.Routine.TryWork(confirmed: false);
-
-            Assert.Equal(ActivityOutcome.Cancelled, result.Outcome);
+            Assert.Equal(ActivityOutcome.Cancelled, context.Routine.TryWork(false).Outcome);
             Assert.Equal(8 * 60, context.Clock.MinuteOfDay);
-            Assert.Equal(100, context.Character.Energy);
+            Assert.Equal(0, context.Character.Fatigue);
             Assert.Equal(0, context.Player.Currency);
-            Assert.Equal(0, context.Character.WorkSkill);
         }
 
         [Fact]
-        public void TryWork_WhenEnergyIsInsufficient_DoesNotPartiallyApplyRewards()
+        public void TryBathe_ChangesCleanlinessAndAdvancesTime()
         {
             var context = CreateRoutine();
-            Assert.True(context.Character.TryChangeEnergy(-71));
-
-            ActivityResult result = context.Routine.TryWork();
-
-            Assert.Equal(ActivityOutcome.InsufficientResources, result.Outcome);
-            Assert.Equal(8 * 60, context.Clock.MinuteOfDay);
-            Assert.Equal(29, context.Character.Energy);
-            Assert.Equal(0, context.Player.Currency);
-            Assert.Equal(0, context.Character.WorkSkill);
-        }
-
-        [Fact]
-        public void TryWork_WhenCurrencyWouldOverflow_DoesNotMutateState()
-        {
-            var context = CreateRoutine(currency: int.MaxValue);
-
-            ActivityResult result = context.Routine.TryWork();
-
-            Assert.Equal(ActivityOutcome.InvalidState, result.Outcome);
-            Assert.Equal(8 * 60, context.Clock.MinuteOfDay);
-            Assert.Equal(100, context.Character.Energy);
-            Assert.Equal(int.MaxValue, context.Player.Currency);
-            Assert.Equal(0, context.Character.WorkSkill);
-        }
-
-        [Fact]
-        public void TryPrepare_WhenConfirmed_ConsumesTimeAndEnergyAndUnlocksPreparation()
-        {
-            var context = CreateRoutine();
-
-            ActivityResult result = context.Routine.TryPrepare();
+            ActivityResult result = context.Routine.TryBathe();
 
             Assert.Equal(ActivityOutcome.Success, result.Outcome);
-            Assert.Equal(8 * 60 + DailyRoutine.PreparationDurationMinutes, context.Clock.MinuteOfDay);
-            Assert.Equal(95, context.Character.Energy);
-            Assert.True(context.Routine.IsPreparedForDate);
-
-            ActivityResult repeated = context.Routine.TryPrepare();
-            Assert.Equal(ActivityOutcome.Unavailable, repeated.Outcome);
-            Assert.Equal(8 * 60 + DailyRoutine.PreparationDurationMinutes, context.Clock.MinuteOfDay);
+            Assert.Equal(8 * 60 + 15, context.Clock.MinuteOfDay);
+            Assert.Equal(100, context.Character.Cleanliness);
+            Assert.Equal(0.5, context.Character.Fatigue, 6);
         }
 
         [Fact]
-        public void TryPrepare_WhenCancelled_DoesNotChangeTimeEnergyOrPreparation()
+        public void TryBathe_CanBeRepeatedOnlyWhenThereIsSomethingToChange()
         {
             var context = CreateRoutine();
-
-            ActivityResult result = context.Routine.TryPrepare(confirmed: false);
-
-            Assert.Equal(ActivityOutcome.Cancelled, result.Outcome);
-            Assert.Equal(8 * 60, context.Clock.MinuteOfDay);
-            Assert.Equal(100, context.Character.Energy);
-            Assert.False(context.Routine.IsPreparedForDate);
+            Assert.True(context.Routine.TryBathe().Succeeded);
+            Assert.Equal(ActivityOutcome.Unavailable, context.Routine.TryBathe().Outcome);
+            Assert.Equal(8 * 60 + 15, context.Clock.MinuteOfDay);
         }
 
         [Fact]
-        public void TryPrepare_WhenEnergyIsInsufficient_DoesNotMutateState()
+        public void TryWait_AdvancesByChosenDurationWithoutChangingCondition()
         {
             var context = CreateRoutine();
-            Assert.True(context.Character.TryChangeEnergy(-96));
-
-            ActivityResult result = context.Routine.TryPrepare();
-
-            Assert.Equal(ActivityOutcome.InsufficientResources, result.Outcome);
-            Assert.Equal(4, context.Character.Energy);
-            Assert.Equal(8 * 60, context.Clock.MinuteOfDay);
-            Assert.False(context.Routine.IsPreparedForDate);
-        }
-
-        [Fact]
-        public void TryRest_WhenConfirmed_AdvancesToNextDayAtSevenAndRecoversCondition()
-        {
-            var context = CreateRoutine(day: 3, minute: 22 * 60);
-            Assert.True(context.Character.TryChangeEnergy(-60));
-            Assert.True(context.Character.TryChangeFatigue(65));
-            Assert.True(context.Routine.TryPrepare().Succeeded);
-
-            ActivityResult result = context.Routine.TryRest();
+            ActivityResult result = context.Routine.TryWait(37);
 
             Assert.Equal(ActivityOutcome.Success, result.Outcome);
-            Assert.Equal(4, context.Clock.DayIndex);
-            Assert.Equal(DailyRoutine.RestWakeMinute, context.Clock.MinuteOfDay);
+            Assert.Equal(8 * 60 + 37, context.Clock.MinuteOfDay);
             Assert.Equal(100, context.Character.Energy);
-            Assert.Equal(25, context.Character.Fatigue);
-            Assert.False(context.Routine.IsPreparedForDate);
+            Assert.Equal(0, context.Character.Fatigue);
         }
 
         [Fact]
-        public void TryRest_WhenCancelled_DoesNotChangeClockOrCondition()
+        public void TryRest_AdvancesByChosenDurationAndRestoresFixedEnergy()
         {
-            var context = CreateRoutine(day: 2, minute: 600);
-            Assert.True(context.Character.TryChangeEnergy(-20));
-            Assert.True(context.Character.TryChangeFatigue(30));
+            var context = CreateRoutine();
+            Assert.True(context.Character.TryChangeEnergy(-40));
 
-            ActivityResult result = context.Routine.TryRest(confirmed: false);
+            ActivityResult result = context.Routine.TryRest(120);
 
-            Assert.Equal(ActivityOutcome.Cancelled, result.Outcome);
-            Assert.Equal(2, context.Clock.DayIndex);
-            Assert.Equal(600, context.Clock.MinuteOfDay);
-            Assert.Equal(80, context.Character.Energy);
-            Assert.Equal(30, context.Character.Fatigue);
+            Assert.Equal(ActivityOutcome.Success, result.Outcome);
+            Assert.Equal(10 * 60, context.Clock.MinuteOfDay);
+            Assert.Equal(85, context.Character.Energy);
         }
 
         [Fact]
-        public void TryRest_WhenDayIndexWouldOverflow_RejectsWithoutMutatingCharacter()
+        public void TryRest_DoesNotExceedMaximumEnergy()
         {
-            var context = CreateRoutine(day: int.MaxValue, minute: 600);
-            Assert.True(context.Character.TryChangeEnergy(-20));
-            Assert.True(context.Character.TryChangeFatigue(30));
+            var context = CreateRoutine();
+            Assert.True(context.Character.TryChangeEnergy(-10));
 
-            Assert.Throws<System.OverflowException>(() => context.Routine.TryRest());
+            Assert.True(context.Routine.TryRest(60).Succeeded);
+            Assert.Equal(100, context.Character.Energy);
+        }
 
-            Assert.Equal(int.MaxValue, context.Clock.DayIndex);
-            Assert.Equal(600, context.Clock.MinuteOfDay);
-            Assert.Equal(80, context.Character.Energy);
-            Assert.Equal(30, context.Character.Fatigue);
+        [Fact]
+        public void WaitAndRest_RejectInvalidDurationWithoutMutation()
+        {
+            var context = CreateRoutine();
+
+            Assert.Equal(ActivityOutcome.InvalidState, context.Routine.TryWait(0).Outcome);
+            Assert.Equal(ActivityOutcome.InvalidState, context.Routine.TryRest(-1).Outcome);
+            Assert.Equal(8 * 60, context.Clock.MinuteOfDay);
+            Assert.Equal(100, context.Character.Energy);
         }
     }
 }
