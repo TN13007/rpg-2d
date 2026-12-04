@@ -63,21 +63,31 @@ namespace RPG2D.Features.Activity
         public ActivityResult TryWork(bool confirmed = true)
         {
             if (!confirmed)
+            {
                 return Result(ActivityOutcome.Cancelled, "Ca làm đã được hủy.");
+            }
 
             if (_lastWorkDay == _worldClock.DayIndex)
+            {
                 return Result(ActivityOutcome.Unavailable, "Bạn đã hoàn thành ca làm hôm nay.");
+            }
 
             int earliestStart = WorkStartMinute - WorkStartGraceMinutes;
             int latestStart = WorkStartMinute + WorkStartGraceMinutes;
             if (_worldClock.MinuteOfDay < earliestStart || _worldClock.MinuteOfDay > latestStart)
+            {
                 return Result(ActivityOutcome.Unavailable, "Ca làm bắt đầu lúc 07:00, có dung sai 10 phút.");
+            }
 
             if (_playerData.Currency > int.MaxValue - WorkCurrencyReward)
+            {
                 return Result(ActivityOutcome.InvalidState, "Không thể cộng thêm tiền thưởng.");
+            }
 
             if (_playerState.WorkSkill > CharacterRuntimeState.MaximumCondition - WorkSkillReward)
+            {
                 return Result(ActivityOutcome.InvalidState, "Work Skill đã đạt giới hạn.");
+            }
 
             double fatigue = _fatigueCalculator.Calculate(
                 WorkActivity,
@@ -99,10 +109,14 @@ namespace RPG2D.Features.Activity
         public ActivityResult TryBathe(bool confirmed = true)
         {
             if (!confirmed)
+            {
                 return Result(ActivityOutcome.Cancelled, "Đã hủy việc tắm rửa.");
+            }
 
             if (_playerState.Cleanliness == CharacterRuntimeState.MaximumCondition)
+            {
                 return Result(ActivityOutcome.Unavailable, "Bạn đã sạch sẽ.");
+            }
 
             double fatigue = _fatigueCalculator.Calculate(
                 BathActivity,
@@ -119,9 +133,14 @@ namespace RPG2D.Features.Activity
         public ActivityResult TryWait(int durationMinutes, bool confirmed = true)
         {
             if (!confirmed)
+            {
                 return Result(ActivityOutcome.Cancelled, "Đã hủy chờ đợi.");
+            }
+
             if (durationMinutes <= 0)
+            {
                 return Result(ActivityOutcome.InvalidState, "Thời lượng chờ phải lớn hơn 0.");
+            }
 
             _worldClock.Advance(durationMinutes);
             return Result(ActivityOutcome.Success, $"Đã chờ {durationMinutes} phút.");
@@ -130,9 +149,14 @@ namespace RPG2D.Features.Activity
         public ActivityResult TryRest(int durationMinutes = 480, bool confirmed = true)
         {
             if (!confirmed)
+            {
                 return Result(ActivityOutcome.Cancelled, "Đã hủy nghỉ ngơi.");
+            }
+
             if (durationMinutes <= 0)
+            {
                 return Result(ActivityOutcome.InvalidState, "Thời lượng nghỉ phải lớn hơn 0.");
+            }
 
             _worldClock.Advance(durationMinutes);
 
