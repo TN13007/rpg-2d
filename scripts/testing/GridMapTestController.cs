@@ -39,6 +39,7 @@ namespace RPG2D.Testing
         public override void _Ready()
         {
             _groundLayer = GetNode<TileMapLayer>("GroundLayer");
+            _groundLayer.ZIndex = -1;
 
             // Keep a playable fallback for a new/empty scene. Once tiles are painted
             // in the editor, the authored TileMapLayer is used as-is.
