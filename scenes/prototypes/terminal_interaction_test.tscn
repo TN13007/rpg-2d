@@ -3,3 +3,4 @@
 [ext_resource type="PackedScene" path="res://scenes/prototypes/grid_map_test.tscn" id="1_grid_map"]
 
 [node name="TerminalInteractionTest" instance=ExtResource("1_grid_map")]
+TerminalDialogueId = "terminal_intro"

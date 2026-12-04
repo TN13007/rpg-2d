@@ -49,6 +49,7 @@ namespace RPG2D.Testing
         [Export] public Vector2I PlayerStartCell { get; set; } = new(1, 1);
         [Export] public Vector2I TerminalCell { get; set; } = new(9, 1);
         [Export] public Vector2I NpcCell { get; set; } = new(2, 5);
+        [Export] public string TerminalDialogueId { get; set; } = "terminal_intro";
 
         private Vector2I _playerCell = new(1, 1);
         private Vector2I _lastMoveDirection = Vector2I.Zero;
@@ -162,6 +163,9 @@ namespace RPG2D.Testing
         {
             Node2D terminal = GetNode<Node2D>("GroundLayer/WorldObjects/Terminal");
             Node2D npc = GetNode<Node2D>("GroundLayer/WorldObjects/Npc");
+            DialogueInteractableController terminalController =
+                GetNode<DialogueInteractableController>("GroundLayer/WorldObjects/Terminal");
+            terminalController.DialogueId = TerminalDialogueId;
 
             HashSet<Vector2I> reservedCells = new() { _playerCell };
 

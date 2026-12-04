@@ -228,7 +228,7 @@ namespace RPG2D.Testing
                 );
                 VerifyTerminalDialogue(
                     sceneTree,
-                    "YSort/Terminal",
+                    "GroundLayer/WorldObjects/Terminal",
                     "terminal_intro",
                     "TerminalInteractionTest"
                 );
@@ -372,9 +372,8 @@ namespace RPG2D.Testing
             string sceneName
         )
         {
-            string relativePath = sceneName == "PlayerMovementTest"
-                ? "Player/PlayerInteractionController"
-                : "YSort/Player/PlayerInteractionController";
+            const string relativePath =
+                "GroundLayer/WorldObjects/Player/PlayerInteractionController";
 
             return sceneRoot.GetNode<PlayerInteractionController>(relativePath);
         }
