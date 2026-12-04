@@ -95,7 +95,10 @@ namespace RPG2D.Tests
         [Fact]
         public void FromJson_WhenTagReferenceIsUnknown_ThrowsJsonException()
         {
-            string json = ValidManifest.Replace("\"curious\"", "\"unknown_tag\"", 1);
+            string json = ValidManifest.Replace(
+                "\"personalityTags\": [\"curious\"]",
+                "\"personalityTags\": [\"unknown_tag\"]"
+            );
 
             JsonException exception = Assert.Throws<JsonException>(() =>
                 CharacterDatabase.FromJson(json));
