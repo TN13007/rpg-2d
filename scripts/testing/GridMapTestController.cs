@@ -30,8 +30,6 @@ namespace RPG2D.Testing
         private static readonly Color _playerCenterColor = new("#fff2ce");
 
         private GridMap _map = null!;
-        private Label _titleLabel = null!;
-        private Label _helpLabel = null!;
         private Label _positionLabel = null!;
         private int _playerX = 1;
         private int _playerY = 1;
@@ -120,20 +118,20 @@ namespace RPG2D.Testing
             SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             MouseFilter = MouseFilterEnum.Ignore;
 
-            _titleLabel = new Label
+            Label titleLabel = new()
             {
                 Text = "GRID MAP — PLAYER MOVEMENT",
                 Position = new Vector2(32, 24)
             };
-            _titleLabel.AddThemeFontSizeOverride("font_size", 24);
-            AddChild(_titleLabel);
+            titleLabel.AddThemeFontSizeOverride("font_size", 24);
+            AddChild(titleLabel);
 
-            _helpLabel = new Label
+            Label helpLabel = new()
             {
                 Text = "Di chuyển: WASD hoặc phím mũi tên | Mỗi lần nhấn = 1 ô",
                 Position = new Vector2(32, 62)
             };
-            AddChild(_helpLabel);
+            AddChild(helpLabel);
 
             _positionLabel = new Label
             {
