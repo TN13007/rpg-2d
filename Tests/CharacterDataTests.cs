@@ -43,7 +43,7 @@ namespace RPG2D.Tests
             CharacterData characterData = CreateCharacterData();
 
             Assert.Equal(100, characterData.PlayerState.Energy);
-            Assert.Equal(0, characterData.PlayerState.Fatigue);
+            Assert.Equal(0.0, characterData.PlayerState.Fatigue);
             Assert.Equal(CharacterMood.Calm, characterData.PlayerState.Mood);
             Assert.True(characterData.TryGetState("npc_test", out CharacterRuntimeState npcState));
             Assert.NotSame(characterData.PlayerState, npcState);
@@ -80,9 +80,9 @@ namespace RPG2D.Tests
             CharacterRuntimeState playerState = CreateCharacterData().PlayerState;
 
             Assert.True(playerState.TryChangeFatigue(40));
-            Assert.Equal(40, playerState.Fatigue);
+            Assert.Equal(40.0, playerState.Fatigue);
             Assert.True(playerState.TryChangeFatigue(-15));
-            Assert.Equal(25, playerState.Fatigue);
+            Assert.Equal(25.0, playerState.Fatigue);
         }
 
         [Theory]
@@ -95,7 +95,7 @@ namespace RPG2D.Tests
             bool changed = playerState.TryChangeFatigue(amount);
 
             Assert.False(changed);
-            Assert.Equal(0, playerState.Fatigue);
+            Assert.Equal(0.0, playerState.Fatigue);
         }
 
         [Fact]
@@ -180,7 +180,7 @@ namespace RPG2D.Tests
             CharacterStatusSnapshot snapshot = playerState.GetSnapshot();
             Assert.Equal("player_test", snapshot.CharacterId);
             Assert.Equal(80, snapshot.Energy);
-            Assert.Equal(30, snapshot.Fatigue);
+            Assert.Equal(30.0, snapshot.Fatigue);
             Assert.Equal(CharacterMood.Happy, snapshot.Mood);
 
             Assert.True(playerState.TryChangeEnergy(-10));
