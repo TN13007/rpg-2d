@@ -66,6 +66,8 @@ jobs:
         run: godot --headless --build-solutions --path . --quit
       - name: Smoke test configured main scene
         run: godot --headless --path . --quit-after 3
+      - name: Smoke test character composition spike
+        run: godot --headless --path . res://scenes/prototypes/character_composition_spike.tscn --quit-after 3
       - name: Run ControlLock Godot integration tests
         run: timeout 30s godot --headless --path . -- --control-lock-integration-test
       - name: Test GameSession scene-change integration

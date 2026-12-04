@@ -127,3 +127,9 @@ The Shop unit tests verify that runtime stock is initialized from authored defau
 ## Prototype test-scene navigation
 
 Both prototype gameplay scenes provide a reciprocal Terminal route so the player can move between the focused movement test and the interaction test without restarting the project. The PlayerMovementTest scene contains a Terminal whose dialogue offers the TerminalInteractionTest scene; the Terminal in TerminalInteractionTest offers the return route to PlayerMovementTest. Dialogue choices use the validated changeScene action with a project-local res:// scene path. The GameSession integration runner validates that both dialogue routes are loaded, point to the expected scenes, and are assigned to the Terminal node in each scene. This checks authored route configuration, not physical interaction or UI usability; manually approach each Terminal, press E, select the route and verify that the destination scene loads.
+
+## Character composition visual spike
+
+The scene at `scenes/prototypes/character_composition_spike.tscn` is isolated and is not the configured main scene or part of the game flow. Open and run it directly in Godot 4.7.2 .NET (F6); its controls and comparison notes are in `docs/features/character_composition_spike.md`.
+
+CI launches this exact scene headlessly after the .NET build. This catches scene/resource loading and script startup failures, but it cannot assess visual readability, draw order, pose quality, triangle stretching or mesh gaps. Those observations still require an in-editor visual review and must be recorded separately from the automated smoke result.
