@@ -3,56 +3,22 @@ using System;
 namespace RPG2D.Features.Exploration
 {
     /// <summary>
-    /// A small immutable grid used by the map prototype.
-    /// A dot represents a walkable cell; any other character is blocked.
+    /// Applies one-cell, four-direction movement rules to a grid whose walkability
+    /// is supplied by the caller (for example, from a Godot TileMapLayer).
     /// </summary>
-    public sealed class GridMap
+    public static class GridMap
     {
-        private readonly string[] _rows;
-
-        public GridMap(string[] rows)
-        {
-            ArgumentNullException.ThrowIfNull(rows);
-
-            if (rows.Length == 0 || string.IsNullOrEmpty(rows[0]))
-            {
-                throw new ArgumentException("A grid map must contain at least one non-empty row.", nameof(rows));
-            }
-
-            int width = rows[0].Length;
-            for (int y = 0; y < rows.Length; y++)
-            {
-                if (rows[y] is null || rows[y].Length != width)
-                {
-                    throw new ArgumentException("All grid map rows must have the same width.", nameof(rows));
-                }
-            }
-
-            _rows = (string[])rows.Clone();
-            Width = width;
-            Height = rows.Length;
-        }
-
-        public int Width { get; }
-        public int Height { get; }
-
-        public bool IsWalkable(int x, int y)
-        {
-            return x >= 0 &&
-                   x < Width &&
-                   y >= 0 &&
-                   y < Height &&
-                   _rows[y][x] == '.';
-        }
-
-        public bool TryMove(
+        public static bool TryMove(
             int currentX,
             int currentY,
             int deltaX,
             int deltaY,
+            Func<int, int, bool> isWalkable,
             out int nextX,
             out int nextY)
         {
+            ArgumentNullException.ThrowIfNull(isWalkable);
+
             nextX = currentX;
             nextY = currentY;
 
@@ -64,7 +30,7 @@ namespace RPG2D.Features.Exploration
             int candidateX = currentX + deltaX;
             int candidateY = currentY + deltaY;
 
-            if (!IsWalkable(candidateX, candidateY))
+            if (!isWalkable(candidateX, candidateY))
             {
                 return false;
             }
