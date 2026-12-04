@@ -24,6 +24,7 @@ namespace RPG2D.Features.Exploration
         private PlayerDataState _playerData = null!;
         private ItemDatabase _itemDatabase = null!;
         private bool _isConfigured;
+        private bool _usesGridInteraction;
         private ShopController _shopController = null!;
         private DialogueDefinition? _currentDialogue;
         private IReadOnlyList<DialogueChoiceDefinition> _choiceOptions =
@@ -97,12 +98,52 @@ namespace RPG2D.Features.Exploration
                 return;
             }
 
-            UpdateCurrentInteractable();
-
-            if (_currentInteractable != null && Input.IsActionJustPressed("interact"))
+            if (!_usesGridInteraction)
             {
-                OpenInteraction();
+                UpdateCurrentInteractable();
+
+                if (_currentInteractable != null && Input.IsActionJustPressed("interact"))
+                {
+                    OpenInteraction();
+                }
             }
+        }
+
+
+        /// <summary>
+        /// Disables proximity/facing detection so a grid controller can provide
+        /// the interactable occupying the Player's current cell.
+        /// </summary>
+        public void EnableGridInteractionMode()
+        {
+            _usesGridInteraction = true;
+            _currentInteractable = null;
+            _interactionUi.SetPromptVisible(false);
+        }
+
+        public void SetGridInteractable(DialogueInteractableController? interactable)
+        {
+            if (!_usesGridInteraction || _isInteractionOpen || _currentInteractable == interactable)
+            {
+                return;
+            }
+
+            _currentInteractable = interactable;
+            _interactionUi.SetPromptVisible(_currentInteractable != null);
+        }
+
+        public bool TryOpenInteraction(DialogueInteractableController interactable)
+        {
+            ArgumentNullException.ThrowIfNull(interactable);
+
+            if (!_isConfigured || _isInteractionOpen)
+            {
+                return false;
+            }
+
+            _currentInteractable = interactable;
+            OpenInteraction();
+            return _isInteractionOpen;
         }
 
         private void UpdateCurrentInteractable()

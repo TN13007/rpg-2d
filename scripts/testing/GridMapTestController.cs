@@ -1,13 +1,17 @@
+using System;
+using System.Collections.Generic;
 using Godot;
-using GridMapRules = RPG2D.Features.Exploration.GridMap;
+using RPG2D.Bootstrap;
+using RPG2D.Features.Exploration;
+using RPG2D.Features.Interaction;
 
 namespace RPG2D.Testing
 {
     /// <summary>
-    /// Minimal TileMapLayer prototype for testing four-direction Player movement.
-    /// The TileSet's "walkable" custom data is the movement authority.
+    /// Grid-based exploration test. Movement, wall feedback and same-cell
+    /// interaction are exercised together with the existing dialogue UI.
     /// </summary>
-    public partial class GridMapTestController : Node2D
+    public partial class GridMapTestController : GameplaySceneRoot
     {
         private const int AtlasSourceId = 0;
         private const int FloorAtlasX = 0;
@@ -32,89 +36,96 @@ namespace RPG2D.Testing
             "############"
         };
 
-        private static readonly Color _playerColor = new("#f2b84b");
-        private static readonly Color _playerCenterColor = new("#fff2ce");
-
         private TileMapLayer _groundLayer = null!;
+        private PlayerController _playerController = null!;
+        private PlayerAnimationController _playerAnimationController = null!;
+        private PlayerInteractionController _playerInteractionController = null!;
         private Label _positionLabel = null!;
+        private Label _interactionLabel = null!;
         private Tween? _wallBumpTween;
+        private Node? _currentInteractable;
 
         [Export] public Vector2I PlayerStartCell { get; set; } = new(1, 1);
+        [Export] public Vector2I TerminalCell { get; set; } = new(9, 1);
+        [Export] public Vector2I NpcCell { get; set; } = new(2, 5);
 
         private Vector2I _playerCell = new(1, 1);
         private Vector2I _lastMoveDirection = Vector2I.Zero;
         private float _moveRepeatTimer;
-        private Vector2 _playerVisualOffset = Vector2.Zero;
 
         public override void _Ready()
         {
+            base._Ready();
+
             _groundLayer = GetNode<TileMapLayer>("GroundLayer");
             _groundLayer.ZIndex = -1;
 
-            // Keep a playable fallback for a new/empty scene. Once tiles are painted
-            // in the editor, the authored TileMapLayer is used as-is.
             if (_groundLayer.GetUsedCells().Count == 0)
             {
                 PopulateDefaultMap();
             }
 
-            _playerCell = PlayerStartCell;
-            if (!IsWalkable(_playerCell.X, _playerCell.Y))
-            {
-                GD.PushWarning($"Player start cell {_playerCell} is blocked or empty. Moving Player to the first walkable cell.");
-                foreach (Vector2I cell in _groundLayer.GetUsedCells())
-                {
-                    if (IsWalkable(cell.X, cell.Y))
-                    {
-                        _playerCell = cell;
-                        break;
-                    }
-                }
-            }
+            _playerController = GetNode<PlayerController>("GroundLayer/WorldObjects/Player");
+            _playerAnimationController =
+                _playerController.GetNode<PlayerAnimationController>("PlayerAnimationController");
+            _playerInteractionController =
+                _playerController.GetNode<PlayerInteractionController>("PlayerInteractionController");
 
+            _playerController.SetPhysicsProcess(false);
+            _playerController.GetNode<Camera2D>("Camera2D").Enabled = false;
+            _playerInteractionController.EnableGridInteractionMode();
+
+            _playerCell = IsWalkable(PlayerStartCell.X, PlayerStartCell.Y)
+                ? PlayerStartCell
+                : FindNearestWalkableCell(PlayerStartCell, new HashSet<Vector2I>());
+
+            PlaceInteractables();
             CenterMap();
             BuildInterface();
+            UpdatePlayerPosition();
+            UpdateCurrentInteractable();
             UpdatePositionLabel();
-            QueueRedraw();
         }
 
         public override void _Process(double delta)
         {
+            if (_playerController.ControlLock.IsLocked)
+            {
+                _moveRepeatTimer = 0.0f;
+                _lastMoveDirection = Vector2I.Zero;
+                return;
+            }
+
             Vector2I direction = GetMoveDirection();
 
             if (direction == Vector2I.Zero)
             {
                 _lastMoveDirection = Vector2I.Zero;
                 _moveRepeatTimer = 0.0f;
-                return;
             }
-
-            // A newly pressed direction moves immediately, then waits before repeating.
-            if (direction != _lastMoveDirection)
+            else if (direction != _lastMoveDirection)
             {
                 _lastMoveDirection = direction;
                 MovePlayer(direction);
                 _moveRepeatTimer = InitialMoveRepeatDelay;
-                return;
             }
-
-            _moveRepeatTimer -= (float)delta;
-            if (_moveRepeatTimer <= 0.0f)
+            else
             {
-                MovePlayer(direction);
-                _moveRepeatTimer = MoveRepeatInterval;
+                _moveRepeatTimer -= (float)delta;
+                if (_moveRepeatTimer <= 0.0f)
+                {
+                    MovePlayer(direction);
+                    _moveRepeatTimer = MoveRepeatInterval;
+                }
             }
-        }
 
-        public override void _Draw()
-        {
-            Vector2 playerCenter =
-                _groundLayer.Position +
-                _groundLayer.MapToLocal(_playerCell) +
-                _playerVisualOffset;
+            UpdateCurrentInteractable();
 
-            DrawCircle(playerCenter, 11.0f, _playerColor);
-            DrawCircle(playerCenter, 4.0f, _playerCenterColor);
+            if (Input.IsActionJustPressed("interact") &&
+                _currentInteractable is IInteractable interactable)
+            {
+                interactable.Interact(_playerController);
+            }
         }
 
         private Vector2I GetMoveDirection()
@@ -126,7 +137,6 @@ namespace RPG2D.Testing
                 return Vector2I.Zero;
             }
 
-            // Keep movement strictly grid-based: one cardinal cell at a time.
             if (Mathf.Abs(input.X) >= Mathf.Abs(input.Y))
             {
                 return input.X < 0.0f ? Vector2I.Left : Vector2I.Right;
@@ -145,6 +155,52 @@ namespace RPG2D.Testing
                     _groundLayer.SetCell(new Vector2I(x, y), AtlasSourceId, new Vector2I(atlasX, 0));
                 }
             }
+        }
+
+        private void PlaceInteractables()
+        {
+            Node2D terminal = GetNode<Node2D>("GroundLayer/WorldObjects/Terminal");
+            Node2D npc = GetNode<Node2D>("GroundLayer/WorldObjects/Npc");
+
+            HashSet<Vector2I> reservedCells = new() { _playerCell };
+
+            Vector2I terminalCell = FindNearestWalkableCell(TerminalCell, reservedCells);
+            reservedCells.Add(terminalCell);
+
+            Vector2I npcCell = FindNearestWalkableCell(NpcCell, reservedCells);
+
+            terminal.Position = _groundLayer.MapToLocal(terminalCell);
+            npc.Position = _groundLayer.MapToLocal(npcCell);
+        }
+
+        private Vector2I FindNearestWalkableCell(
+            Vector2I preferredCell,
+            HashSet<Vector2I> reservedCells)
+        {
+            Vector2I nearestCell = Vector2I.Zero;
+            int nearestDistance = int.MaxValue;
+
+            foreach (Vector2I cell in _groundLayer.GetUsedCells())
+            {
+                if (reservedCells.Contains(cell) || !IsWalkable(cell.X, cell.Y))
+                {
+                    continue;
+                }
+
+                int distance = Math.Abs(cell.X - preferredCell.X) + Math.Abs(cell.Y - preferredCell.Y);
+                if (distance < nearestDistance)
+                {
+                    nearestDistance = distance;
+                    nearestCell = cell;
+                }
+            }
+
+            if (nearestDistance == int.MaxValue)
+            {
+                throw new InvalidOperationException("The TileMapLayer has no available walkable cell for an interactable.");
+            }
+
+            return nearestCell;
         }
 
         private void CenterMap()
@@ -166,29 +222,35 @@ namespace RPG2D.Testing
         {
             Label titleLabel = new()
             {
-                Text = "TILEMAP — PLAYER MOVEMENT",
-                Position = new Vector2(24, 20)
+                Text = "GRID — MOVEMENT & INTERACTION",
+                Position = new Vector2(24, 16)
             };
             titleLabel.AddThemeFontSizeOverride("font_size", 22);
             AddChild(titleLabel);
 
             Label helpLabel = new()
             {
-                Text = "Hold WASD / Arrow keys to move | Dark tiles block movement",
-                Position = new Vector2(24, 54)
+                Text = "Hold WASD / Arrow keys to move  |  Stand on an object and press E",
+                Position = new Vector2(24, 48)
             };
             AddChild(helpLabel);
 
             _positionLabel = new Label
             {
-                Position = new Vector2(24, 82)
+                Position = new Vector2(24, 76)
             };
             AddChild(_positionLabel);
+
+            _interactionLabel = new Label
+            {
+                Position = new Vector2(24, 100)
+            };
+            AddChild(_interactionLabel);
         }
 
         private void MovePlayer(Vector2I direction)
         {
-            if (!GridMapRules.TryMove(
+            if (!GridMap.TryMove(
                 _playerCell.X,
                 _playerCell.Y,
                 direction.X,
@@ -203,46 +265,47 @@ namespace RPG2D.Testing
 
             StopWallBump();
             _playerCell = new Vector2I(nextX, nextY);
+            UpdatePlayerPosition();
+            _playerAnimationController.UpdateFromMovement(new Vector2(direction.X, direction.Y));
+            _playerAnimationController.UpdateFromMovement(Vector2.Zero);
             UpdatePositionLabel();
-            QueueRedraw();
         }
 
         private void PlayWallBump(Vector2I direction)
         {
-            // Do not restart the tween on every held-key repeat. Let each impact
-            // finish so the short recoil and shake remain visible.
             if (_wallBumpTween is not null && _wallBumpTween.IsRunning())
             {
                 return;
             }
 
+            Vector2 basePosition = _groundLayer.MapToLocal(_playerCell);
             Vector2 pushOffset = new(direction.X * WallBumpDistance, direction.Y * WallBumpDistance);
             Vector2 recoilOffset = -pushOffset * 0.35f;
 
             _wallBumpTween = CreateTween();
             _wallBumpTween.SetTrans(Tween.TransitionType.Sine);
-            _wallBumpTween.TweenMethod(
-                Callable.From<Vector2>(SetPlayerVisualOffset),
-                _playerVisualOffset,
-                pushOffset,
+            _wallBumpTween.TweenProperty(
+                _playerController,
+                "position",
+                basePosition + pushOffset,
                 WallBumpDuration * 0.25
             );
-            _wallBumpTween.TweenMethod(
-                Callable.From<Vector2>(SetPlayerVisualOffset),
-                pushOffset,
-                recoilOffset,
+            _wallBumpTween.TweenProperty(
+                _playerController,
+                "position",
+                basePosition + recoilOffset,
                 WallBumpDuration * 0.25
             );
-            _wallBumpTween.TweenMethod(
-                Callable.From<Vector2>(SetPlayerVisualOffset),
-                recoilOffset,
-                pushOffset * 0.2f,
+            _wallBumpTween.TweenProperty(
+                _playerController,
+                "position",
+                basePosition + pushOffset * 0.2f,
                 WallBumpDuration * 0.2
             );
-            _wallBumpTween.TweenMethod(
-                Callable.From<Vector2>(SetPlayerVisualOffset),
-                pushOffset * 0.2f,
-                Vector2.Zero,
+            _wallBumpTween.TweenProperty(
+                _playerController,
+                "position",
+                basePosition,
                 WallBumpDuration * 0.3
             );
         }
@@ -254,13 +317,45 @@ namespace RPG2D.Testing
                 _wallBumpTween.Kill();
             }
 
-            SetPlayerVisualOffset(Vector2.Zero);
+            UpdatePlayerPosition();
         }
 
-        private void SetPlayerVisualOffset(Vector2 offset)
+        private void UpdatePlayerPosition()
         {
-            _playerVisualOffset = offset;
-            QueueRedraw();
+            _playerController.Position = _groundLayer.MapToLocal(_playerCell);
+        }
+
+        private void UpdateCurrentInteractable()
+        {
+            _currentInteractable = null;
+            DialogueInteractableController? dialogueInteractable = null;
+
+            foreach (Node node in GetTree().GetNodesInGroup("grid_interactables"))
+            {
+                if (node is not Node2D interactableNode)
+                {
+                    continue;
+                }
+
+                Vector2I interactableCell = _groundLayer.LocalToMap(
+                    _groundLayer.ToLocal(interactableNode.GlobalPosition)
+                );
+
+                if (interactableCell != _playerCell)
+                {
+                    continue;
+                }
+
+                _currentInteractable = node;
+                dialogueInteractable = node as DialogueInteractableController;
+                break;
+            }
+
+            _playerInteractionController.SetGridInteractable(dialogueInteractable);
+
+            _interactionLabel.Text = _currentInteractable is null
+                ? "Current cell: no interactable"
+                : $"Current cell: {_currentInteractable.Name} — press E";
         }
 
         private bool IsWalkable(int x, int y)
