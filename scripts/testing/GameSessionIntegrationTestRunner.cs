@@ -244,13 +244,13 @@ namespace RPG2D.Testing
                 VerifyNavigationScene(
                     sceneTree,
                     false,
-                    HouseInteriorSpawnCell,
+                    _houseInteriorSpawnCell,
                     "Directly launched HouseInteriorTest"
                 );
 
                 Error fallbackExitResult = sessionHost.ExitInterior(
                     WorldMapScenePath,
-                    HouseReturnCell
+                    _houseReturnCell
                 );
                 if (fallbackExitResult != Error.Ok)
                 {
@@ -262,7 +262,7 @@ namespace RPG2D.Testing
                 VerifyNavigationScene(
                     sceneTree,
                     true,
-                    HouseReturnCell,
+                    _houseReturnCell,
                     "WorldMapTest after fallback exit"
                 );
 
@@ -278,7 +278,7 @@ namespace RPG2D.Testing
                 VerifyNavigationScene(
                     sceneTree,
                     isWorldMap: false,
-                    HouseInteriorSpawnCell,
+                    _houseInteriorSpawnCell,
                     "HouseInteriorTest after using the house entrance"
                 );
 
@@ -296,7 +296,7 @@ namespace RPG2D.Testing
                 VerifyNavigationScene(
                     sceneTree,
                     isWorldMap: true,
-                    HouseReturnCell,
+                    _houseReturnCell,
                     "WorldMapTest after returning from the house"
                 );
 
