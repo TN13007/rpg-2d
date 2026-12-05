@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" uid="uid://c8dcok153fo7b" path="res://scripts/testing/GridMapTestController.cs" id="1"]
 [ext_resource type="TileSet" uid="uid://bbfwfae70bgwc" path="res://assets/tilesets/grid_prototype_tileset.tres" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/characters/npc.tscn" id="5"]
 [ext_resource type="Script" path="res://scripts/features/exploration/HouseEntranceController.cs" id="6"]
 [ext_resource type="Texture2D" path="res://assets/environment/interactables/house/house.png" id="7"]
+[ext_resource type="Script" path="res://scripts/features/activity/DailyRoutineLocationController.cs" id="8"]
 
 [node name="WorldMapTest" type="Node2D"]
 IsHouseInterior = false
@@ -44,3 +45,16 @@ InteriorSpawnCell = Vector2i(5, 5)
 [node name="Sprite2D" type="Sprite2D" parent="GroundLayer/WorldObjects/House"]
 texture = ExtResource("7")
 texture_filter = 1
+
+[node name="Workplace" type="Node2D" parent="GroundLayer/WorldObjects"]
+position = Vector2(112, 144)
+script = ExtResource("8")
+Mode = 1
+
+[node name="Marker" type="Label" parent="GroundLayer/WorldObjects/Workplace"]
+offset_left = -28.0
+offset_top = -20.0
+offset_right = 28.0
+offset_bottom = 12.0
+text = "WORK"
+horizontal_alignment = 1
