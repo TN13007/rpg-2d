@@ -20,6 +20,8 @@ namespace RPG2D.Testing
     /// </summary>
     public partial class GameSessionIntegrationTestRunner : Node
     {
+        private const string GridMapScenePath =
+            "res://scenes/prototypes/grid_map_test.tscn";
         private const string PlayerMovementScenePath =
             "res://scenes/prototypes/player_movement_test.tscn";
         private const string TerminalInteractionScenePath =
@@ -67,6 +69,8 @@ namespace RPG2D.Testing
 
             try
             {
+                VerifyAuthoredMapLayouts();
+
                 // Wait until _Ready has finished before replacing the active scene.
                 await WaitForFrames(sceneTree, 1);
 
@@ -313,6 +317,94 @@ namespace RPG2D.Testing
             }
 
             sceneTree.Quit(exitCode);
+        }
+
+        private static void VerifyAuthoredMapLayouts()
+        {
+            VerifyAuthoredMapLayout(GridMapScenePath, new[]
+            {
+                "############",
+                "#..........#",
+                "#..####....#",
+                "#..#..#....#",
+                "#..#..#....#",
+                "#..........#",
+                "#....##....#",
+                "############"
+            }, "GridMapTest");
+
+            VerifyAuthoredMapLayout(WorldMapScenePath, new[]
+            {
+                "##############",
+                "#............#",
+                "#............#",
+                "#..####......#",
+                "#............#",
+                "#............#",
+                "#............#",
+                "#............#",
+                "##############"
+            }, "WorldMapTest");
+
+            VerifyAuthoredMapLayout(HouseInteriorScenePath, new[]
+            {
+                "############",
+                "#..........#",
+                "#..##......#",
+                "#..........#",
+                "#..........#",
+                "#..........#",
+                "#..........#",
+                "######.#####"
+            }, "HouseInteriorTest");
+        }
+
+        private static void VerifyAuthoredMapLayout(
+            string scenePath,
+            string[] expectedRows,
+            string sceneName)
+        {
+            PackedScene packedScene = ResourceLoader.Load<PackedScene>(scenePath)
+                ?? throw new InvalidOperationException($"Could not load {sceneName}.");
+
+            Node sceneRoot = packedScene.Instantiate();
+            try
+            {
+                TileMapLayer groundLayer = sceneRoot.GetNode<TileMapLayer>("GroundLayer");
+                int expectedWidth = expectedRows[0].Length;
+                int expectedHeight = expectedRows.Length;
+                Rect2I usedRect = groundLayer.GetUsedRect();
+
+                if (usedRect.Position != Vector2I.Zero ||
+                    usedRect.Size != new Vector2I(expectedWidth, expectedHeight) ||
+                    groundLayer.GetUsedCells().Count != expectedWidth * expectedHeight)
+                {
+                    throw new InvalidOperationException(
+                        $"{sceneName} must contain its own {expectedWidth}x{expectedHeight} authored TileMap."
+                    );
+                }
+
+                for (int y = 0; y < expectedHeight; y++)
+                {
+                    for (int x = 0; x < expectedWidth; x++)
+                    {
+                        Vector2I cell = new(x, y);
+                        int expectedAtlasX = expectedRows[y][x] == '.' ? 0 : 1;
+
+                        if (groundLayer.GetCellSourceId(cell) != 0 ||
+                            groundLayer.GetCellAtlasCoords(cell) != new Vector2I(expectedAtlasX, 0))
+                        {
+                            throw new InvalidOperationException(
+                                $"{sceneName} has incorrect authored tile data at cell {cell}."
+                            );
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                sceneRoot.Free();
+            }
         }
 
         private static void VerifyNavigationScene(
