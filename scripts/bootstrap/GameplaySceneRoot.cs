@@ -10,6 +10,7 @@ namespace RPG2D.Bootstrap
     /// It obtains the application session once and injects only the dependencies
     /// required by the Player interaction feature.
     /// </summary>
+    [Tool]
     public partial class GameplaySceneRoot : Node2D
     {
         [Export]
