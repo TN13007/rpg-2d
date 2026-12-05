@@ -1,6 +1,5 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cicq80kuga42k"]
 
-[ext_resource type="PackedScene" path="res://scenes/prototypes/grid_map_test.tscn" id="1_grid_map"]
+[ext_resource type="PackedScene" uid="uid://bvca5xx1l2cwi" path="res://scenes/prototypes/grid_map_test.tscn" id="1_grid_map"]
 
-[node name="TerminalInteractionTest" instance=ExtResource("1_grid_map")]
-TerminalDialogueId = "terminal_intro"
+[node name="TerminalInteractionTest" unique_id=206410087 instance=ExtResource("1_grid_map")]
