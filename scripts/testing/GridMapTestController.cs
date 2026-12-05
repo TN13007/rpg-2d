@@ -159,6 +159,11 @@ namespace RPG2D.Testing
             {
                 _lastMoveDirection = direction;
                 MovePlayer(direction);
+                if (!IsInsideTree())
+                {
+                    return;
+                }
+
                 _moveRepeatTimer = InitialMoveRepeatDelay;
             }
             else
@@ -167,6 +172,11 @@ namespace RPG2D.Testing
                 if (_moveRepeatTimer <= 0.0f)
                 {
                     MovePlayer(direction);
+                    if (!IsInsideTree())
+                    {
+                        return;
+                    }
+
                     _moveRepeatTimer = MoveRepeatInterval;
                 }
             }
@@ -463,6 +473,13 @@ namespace RPG2D.Testing
 
         private void UpdateCurrentInteractable()
         {
+            if (!IsInsideTree() ||
+                !GodotObject.IsInstanceValid(_groundLayer) ||
+                !GodotObject.IsInstanceValid(_playerInteractionController))
+            {
+                return;
+            }
+
             _currentInteractable = null;
             DialogueInteractableController? dialogueInteractable = null;
 
