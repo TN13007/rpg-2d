@@ -8,3 +8,5 @@ PlayerStartCell = Vector2i(5, 5)
 TerminalCell = Vector2i(9, 2)
 NpcCell = Vector2i(3, 4)
 ExitCell = Vector2i(6, 7)
+ExteriorScenePath = "res://scenes/prototypes/world_map_test.tscn"
+ExteriorReturnCell = Vector2i(10, 4)
