@@ -24,6 +24,12 @@ namespace RPG2D.Testing
             "res://scenes/prototypes/player_movement_test.tscn";
         private const string TerminalInteractionScenePath =
             "res://scenes/prototypes/terminal_interaction_test.tscn";
+        private const string WorldMapScenePath =
+            "res://scenes/prototypes/world_map_test.tscn";
+        private const string HouseInteriorScenePath =
+            "res://scenes/prototypes/house_interior_test.tscn";
+        private static readonly Vector2I HouseReturnCell = new(10, 4);
+        private static readonly Vector2I HouseInteriorSpawnCell = new(5, 5);
 
         public override void _Ready()
         {
@@ -233,6 +239,67 @@ namespace RPG2D.Testing
                     "TerminalInteractionTest"
                 );
 
+                ChangeScene(sceneTree, HouseInteriorScenePath);
+                await WaitForFrames(sceneTree, 2);
+                VerifyNavigationScene(
+                    sceneTree,
+                    isWorldMap: false,
+                    HouseInteriorSpawnCell,
+                    "Directly launched HouseInteriorTest"
+                );
+
+                Error fallbackExitResult = sessionHost.ExitInterior(
+                    WorldMapScenePath,
+                    HouseReturnCell
+                );
+                if (fallbackExitResult != Error.Ok)
+                {
+                    throw new InvalidOperationException(
+                        $"Could not leave a directly launched interior: {fallbackExitResult}."
+                    );
+                }
+                await WaitForFrames(sceneTree, 2);
+                VerifyNavigationScene(
+                    sceneTree,
+                    isWorldMap: true,
+                    HouseReturnCell,
+                    "WorldMapTest after fallback exit"
+                );
+
+                GridMapTestController worldMap =
+                    sceneTree.CurrentScene as GridMapTestController
+                    ?? throw new InvalidOperationException("WorldMapTest has an unexpected root type.");
+                HouseEntranceController house =
+                    worldMap.GetNode<HouseEntranceController>("GroundLayer/WorldObjects/House");
+                PlayerController player =
+                    worldMap.GetNode<PlayerController>("GroundLayer/WorldObjects/Player");
+                house.Interact(player);
+                await WaitForFrames(sceneTree, 2);
+                VerifyNavigationScene(
+                    sceneTree,
+                    isWorldMap: false,
+                    HouseInteriorSpawnCell,
+                    "HouseInteriorTest after using the house entrance"
+                );
+
+                Error storedExitResult = sessionHost.ExitInterior(
+                    WorldMapScenePath,
+                    Vector2I.Zero
+                );
+                if (storedExitResult != Error.Ok)
+                {
+                    throw new InvalidOperationException(
+                        $"Could not return from the entered house: {storedExitResult}."
+                    );
+                }
+                await WaitForFrames(sceneTree, 2);
+                VerifyNavigationScene(
+                    sceneTree,
+                    isWorldMap: true,
+                    HouseReturnCell,
+                    "WorldMapTest after returning from the house"
+                );
+
                 GD.Print("GameSession scene-change integration test passed.");
             }
             catch (Exception exception)
@@ -246,6 +313,36 @@ namespace RPG2D.Testing
             }
 
             sceneTree.Quit(exitCode);
+        }
+
+        private static void VerifyNavigationScene(
+            SceneTree sceneTree,
+            bool isWorldMap,
+            Vector2I expectedPlayerCell,
+            string description)
+        {
+            if (sceneTree.CurrentScene is not GridMapTestController mapController)
+            {
+                throw new InvalidOperationException(
+                    $"{description} does not use GridMapTestController."
+                );
+            }
+
+            if (mapController.IsWorldMap != isWorldMap ||
+                mapController.IsHouseInterior == isWorldMap)
+            {
+                throw new InvalidOperationException(
+                    $"{description} has incorrect map mode flags."
+                );
+            }
+
+            if (mapController.CurrentPlayerCell != expectedPlayerCell)
+            {
+                throw new InvalidOperationException(
+                    $"{description} expected Player at {expectedPlayerCell}, " +
+                    $"but found {mapController.CurrentPlayerCell}."
+                );
+            }
         }
 
         private static void VerifyTerminalDialogue(
