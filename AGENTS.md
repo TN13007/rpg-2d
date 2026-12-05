@@ -32,6 +32,7 @@ If documentation and implementation disagree, report the mismatch and verify aga
 - Do not add managers, interfaces, factories, repositories, service locators or universal executors pre-emptively.
 - Do not create architecture layers solely to mirror folders.
 - Preserve scene paths, resource references, input actions and serialized IDs unless a focused migration requires changing them.
+- Distinct gameplay scenes must own their authored scene data. For different map layouts, each scene must contain its own serialized `TileMapLayer` data; reuse the `TileSet` and controller logic, not another scene's layout. Do not use scene inheritance/instancing or runtime `PopulateMap` / `[Tool]` preview code as a substitute for authored per-scene layouts.
 - Do not reorganize the third-party asset pack as unrelated cleanup. A dedicated import task may place vendor files under the appropriate `assets/<category>/ninja_adventure/` folders, but must preserve original asset bytes, upstream internal names and license/source information.
 - Avoid broad refactors and generated-file churn. Keep each PR focused on its Issue.
 - Do not add an abstraction until a real second use case or clear complexity reduction justifies it.
