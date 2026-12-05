@@ -28,8 +28,8 @@ namespace RPG2D.Testing
             "res://scenes/prototypes/world_map_test.tscn";
         private const string HouseInteriorScenePath =
             "res://scenes/prototypes/house_interior_test.tscn";
-        private static readonly Vector2I HouseReturnCell = new(10, 4);
-        private static readonly Vector2I HouseInteriorSpawnCell = new(5, 5);
+        private static readonly Vector2I _houseReturnCell = new(10, 4);
+        private static readonly Vector2I _houseInteriorSpawnCell = new(5, 5);
 
         public override void _Ready()
         {
