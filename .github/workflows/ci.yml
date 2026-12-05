@@ -68,6 +68,10 @@ jobs:
         run: godot --headless --path . --quit-after 3
       - name: Smoke test grid map prototype scene
         run: godot --headless --path . res://scenes/prototypes/grid_map_test.tscn --quit-after 3
+      - name: Smoke test world map prototype scene
+        run: godot --headless --path . res://scenes/prototypes/world_map_test.tscn --quit-after 3
+      - name: Smoke test house interior prototype scene
+        run: godot --headless --path . res://scenes/prototypes/house_interior_test.tscn --quit-after 3
       - name: Smoke test character composition spike
         run: godot --headless --path . res://scenes/prototypes/character_composition_spike.tscn --quit-after 3
       - name: Run ControlLock Godot integration tests
