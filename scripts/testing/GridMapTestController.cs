@@ -204,9 +204,16 @@ namespace RPG2D.Testing
         {
             Node2D terminal = GetNode<Node2D>("GroundLayer/WorldObjects/Terminal");
             Node2D npc = GetNode<Node2D>("GroundLayer/WorldObjects/Npc");
+            Node2D house = GetNode<Node2D>("GroundLayer/WorldObjects/House");
             DialogueInteractableController terminalController =
                 GetNode<DialogueInteractableController>("GroundLayer/WorldObjects/Terminal");
             terminalController.DialogueId = TerminalDialogueId;
+
+            house.Visible = IsWorldMap;
+            if (!IsWorldMap)
+            {
+                house.RemoveFromGroup("grid_interactables");
+            }
 
             if (IsWorldMap)
             {
