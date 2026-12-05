@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/prototypes/grid_map_test.tscn" id="1_base"]
+
+[node name="HouseInteriorTest" instance=ExtResource("1_base")]
+IsHouseInterior = true
+PlayerStartCell = Vector2i(5, 5)
+TerminalCell = Vector2i(9, 2)
+NpcCell = Vector2i(3, 4)
+ExitCell = Vector2i(6, 7)
