@@ -243,7 +243,7 @@ namespace RPG2D.Testing
                 await WaitForFrames(sceneTree, 2);
                 VerifyNavigationScene(
                     sceneTree,
-                    isWorldMap: false,
+                    false,
                     HouseInteriorSpawnCell,
                     "Directly launched HouseInteriorTest"
                 );
@@ -261,7 +261,7 @@ namespace RPG2D.Testing
                 await WaitForFrames(sceneTree, 2);
                 VerifyNavigationScene(
                     sceneTree,
-                    isWorldMap: true,
+                    true,
                     HouseReturnCell,
                     "WorldMapTest after fallback exit"
                 );
