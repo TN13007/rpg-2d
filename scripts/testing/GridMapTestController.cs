@@ -79,8 +79,7 @@ namespace RPG2D.Testing
         [Export] public bool IsWorldMap { get; set; }
         [Export] public bool IsHouseInterior { get; set; }
         [Export] public Vector2I ExitCell { get; set; } = new(6, 7);
-        [Export] public string ExteriorScenePath { get; set; } =
-            "res://scenes/prototypes/world_map_test.tscn";
+        [Export] public string ExteriorScenePath { get; set; } = "res://scenes/prototypes/world_map_test.tscn";
         [Export] public Vector2I ExteriorReturnCell { get; set; } = new(10, 4);
 
         public Vector2I CurrentPlayerCell => _playerCell;
