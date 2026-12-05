@@ -37,6 +37,31 @@ namespace RPG2D.Testing
             "############"
         };
 
+        private static readonly string[] _worldMapRows =
+        {
+            "##############",
+            "#............#",
+            "#............#",
+            "#..####......#",
+            "#............#",
+            "#............#",
+            "#............#",
+            "#............#",
+            "##############"
+        };
+
+        private static readonly string[] _houseInteriorRows =
+        {
+            "############",
+            "#..........#",
+            "#..##......#",
+            "#..........#",
+            "#..........#",
+            "#..........#",
+            "#..........#",
+            "######.#####"
+        };
+
         private TileMapLayer _groundLayer = null!;
         private PlayerController _playerController = null!;
         private PlayerAnimationController _playerAnimationController = null!;
@@ -51,6 +76,10 @@ namespace RPG2D.Testing
         [Export] public Vector2I NpcCell { get; set; } = new(2, 5);
         [Export] public string TerminalDialogueId { get; set; } = "terminal_intro";
 
+        [Export] public bool IsWorldMap { get; set; }
+        [Export] public bool IsHouseInterior { get; set; }
+        [Export] public Vector2I ExitCell { get; set; } = new(6, 7);
+
         private Vector2I _playerCell = new(1, 1);
         private Vector2I _lastMoveDirection = Vector2I.Zero;
         private float _moveRepeatTimer;
@@ -62,9 +91,17 @@ namespace RPG2D.Testing
             _groundLayer = GetNode<TileMapLayer>("GroundLayer");
             _groundLayer.ZIndex = -1;
 
-            if (_groundLayer.GetUsedCells().Count == 0)
+            if (IsWorldMap)
             {
-                PopulateDefaultMap();
+                PopulateMap(_worldMapRows);
+            }
+            else if (IsHouseInterior)
+            {
+                PopulateMap(_houseInteriorRows);
+            }
+            else if (_groundLayer.GetUsedCells().Count == 0)
+            {
+                PopulateMap(_defaultMapRows);
             }
 
             _playerController = GetNode<PlayerController>("GroundLayer/WorldObjects/Player");
@@ -77,9 +114,11 @@ namespace RPG2D.Testing
             _playerController.GetNode<Camera2D>("Camera2D").Enabled = false;
             _playerInteractionController.EnableGridInteractionMode();
 
-            _playerCell = IsWalkable(PlayerStartCell.X, PlayerStartCell.Y)
-                ? PlayerStartCell
-                : FindNearestWalkableCell(PlayerStartCell, new HashSet<Vector2I>());
+            GameSessionHost sessionHost = GetNode<GameSessionHost>("/root/GameSessionHost");
+            Vector2I requestedStartCell = sessionHost.ConsumePlayerStartCell(PlayerStartCell);
+            _playerCell = IsWalkable(requestedStartCell.X, requestedStartCell.Y)
+                ? requestedStartCell
+                : FindNearestWalkableCell(requestedStartCell, new HashSet<Vector2I>());
 
             PlaceInteractables();
             CenterMap();
@@ -147,13 +186,15 @@ namespace RPG2D.Testing
             return input.Y < 0.0f ? Vector2I.Up : Vector2I.Down;
         }
 
-        private void PopulateDefaultMap()
+        private void PopulateMap(IReadOnlyList<string> rows)
         {
-            for (int y = 0; y < _defaultMapRows.Length; y++)
+            _groundLayer.Clear();
+
+            for (int y = 0; y < rows.Count; y++)
             {
-                for (int x = 0; x < _defaultMapRows[y].Length; x++)
+                for (int x = 0; x < rows[y].Length; x++)
                 {
-                    int atlasX = _defaultMapRows[y][x] == '.' ? FloorAtlasX : WallAtlasX;
+                    int atlasX = rows[y][x] == '.' ? FloorAtlasX : WallAtlasX;
                     _groundLayer.SetCell(new Vector2I(x, y), AtlasSourceId, new Vector2I(atlasX, 0));
                 }
             }
@@ -166,6 +207,15 @@ namespace RPG2D.Testing
             DialogueInteractableController terminalController =
                 GetNode<DialogueInteractableController>("GroundLayer/WorldObjects/Terminal");
             terminalController.DialogueId = TerminalDialogueId;
+
+            if (IsWorldMap)
+            {
+                terminal.Visible = false;
+                terminal.RemoveFromGroup("grid_interactables");
+                npc.Visible = false;
+                npc.RemoveFromGroup("grid_interactables");
+                return;
+            }
 
             HashSet<Vector2I> reservedCells = new() { _playerCell };
 
@@ -233,9 +283,15 @@ namespace RPG2D.Testing
             titleLabel.AddThemeFontSizeOverride("font_size", 22);
             AddChild(titleLabel);
 
+            string helpText = IsWorldMap
+                ? "Explore the world map  |  Stand on the house icon and press E"
+                : IsHouseInterior
+                    ? "Explore the house  |  Walk into the doorway at the bottom to leave"
+                    : "Hold WASD / Arrow keys to move  |  Stand on an object and press E";
+
             Label helpLabel = new()
             {
-                Text = "Hold WASD / Arrow keys to move  |  Stand on an object and press E",
+                Text = helpText,
                 Position = new Vector2(24, 48)
             };
             AddChild(helpLabel);
@@ -274,6 +330,15 @@ namespace RPG2D.Testing
             _playerAnimationController.UpdateFromMovement(new Vector2(direction.X, direction.Y));
             _playerAnimationController.UpdateFromMovement(Vector2.Zero);
             UpdatePositionLabel();
+
+            if (IsHouseInterior && _playerCell == ExitCell)
+            {
+                Error exitResult = GetNode<GameSessionHost>("/root/GameSessionHost").ExitInterior();
+                if (exitResult != Error.Ok)
+                {
+                    GD.PushError($"Could not exit the house interior: {exitResult}.");
+                }
+            }
         }
 
         private void PlayWallBump(Vector2I direction)
