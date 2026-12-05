@@ -79,6 +79,11 @@ namespace RPG2D.Testing
         [Export] public bool IsWorldMap { get; set; }
         [Export] public bool IsHouseInterior { get; set; }
         [Export] public Vector2I ExitCell { get; set; } = new(6, 7);
+        [Export] public string ExteriorScenePath { get; set; } =
+            "res://scenes/prototypes/world_map_test.tscn";
+        [Export] public Vector2I ExteriorReturnCell { get; set; } = new(10, 4);
+
+        public Vector2I CurrentPlayerCell => _playerCell;
 
         private Vector2I _playerCell = new(1, 1);
         private Vector2I _lastMoveDirection = Vector2I.Zero;
@@ -340,7 +345,10 @@ namespace RPG2D.Testing
 
             if (IsHouseInterior && _playerCell == ExitCell)
             {
-                Error exitResult = GetNode<GameSessionHost>("/root/GameSessionHost").ExitInterior();
+                Error exitResult = GetNode<GameSessionHost>("/root/GameSessionHost").ExitInterior(
+                    ExteriorScenePath,
+                    ExteriorReturnCell
+                );
                 if (exitResult != Error.Ok)
                 {
                     GD.PushError($"Could not exit the house interior: {exitResult}.");
