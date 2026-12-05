@@ -138,3 +138,15 @@ CI launches this exact scene headlessly after the .NET build. This catches scene
 ## Character profile and runtime-state tests
 
 The CharacterDatabase unit tests load authored JSON without Godot rendering and verify required adult ages, exactly one Player profile, unique profile/tag IDs and known tag references. CharacterData tests verify independent per-character state, bounded Energy/Fatigue mutation (0–100, reject rather than clamp), finite Mood values, current outfit reference handling and immutable status snapshots. The GameSession scene-change integration runner mutates the player's Energy before changing scenes and verifies the same CharacterDatabase, CharacterData and Player runtime-state references and values remain available afterward.
+
+
+## Authored grid-map scene layouts
+
+Each map scene must serialize its own `TileMapLayer.tile_map_data`. Reusing a `TileSet` and movement/controller script is expected; sharing a scene instance or generating a static map in `_Ready()` / Editor `[Tool]` code is not.
+
+The grid exploration integration test loads each map scene independently and verifies:
+- the authored map's exact dimensions and occupied-cell count;
+- the floor/wall atlas tile at every expected cell;
+- distinct expected layouts for `grid_map_test.tscn`, `world_map_test.tscn` and `house_interior_test.tscn`.
+
+This test proves that the scene resources contain the expected serialized layouts. It does not prove visual framing or editor usability. For map changes, open all affected scenes in Godot 4.7.2 .NET and confirm each layout and its Player/interactable placement are visible in the 2D Editor without running the scene.

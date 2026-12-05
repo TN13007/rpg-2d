@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Godot;
 using RPG2D.Bootstrap;
 using RPG2D.Core;
+using RPG2D.Features.Activity;
 using RPG2D.Features.Character;
 using RPG2D.Features.Exploration;
 using RPG2D.Features.Interaction;
@@ -19,10 +20,18 @@ namespace RPG2D.Testing
     /// </summary>
     public partial class GameSessionIntegrationTestRunner : Node
     {
+        private const string GridMapScenePath =
+            "res://scenes/prototypes/grid_map_test.tscn";
         private const string PlayerMovementScenePath =
             "res://scenes/prototypes/player_movement_test.tscn";
         private const string TerminalInteractionScenePath =
             "res://scenes/prototypes/terminal_interaction_test.tscn";
+        private const string WorldMapScenePath =
+            "res://scenes/prototypes/world_map_test.tscn";
+        private const string HouseInteriorScenePath =
+            "res://scenes/prototypes/house_interior_test.tscn";
+        private static readonly Vector2I _houseReturnCell = new(10, 4);
+        private static readonly Vector2I _houseInteriorSpawnCell = new(5, 5);
 
         public override void _Ready()
         {
@@ -60,6 +69,8 @@ namespace RPG2D.Testing
 
             try
             {
+                VerifyAuthoredMapLayouts();
+
                 // Wait until _Ready has finished before replacing the active scene.
                 await WaitForFrames(sceneTree, 1);
 
@@ -70,6 +81,7 @@ namespace RPG2D.Testing
                 ItemDatabase originalItemDatabase = originalSession.ItemDatabase;
                 WorldClock originalWorldClock = originalSession.WorldClock;
                 ShopState originalShopState = originalSession.ShopState;
+                DailyRoutine originalDailyRoutine = originalSession.DailyRoutine;
                 CharacterDatabase originalCharacterDatabase = originalSession.CharacterDatabase;
                 CharacterData originalCharacterData = originalSession.CharacterData;
                 CharacterRuntimeState originalPlayerCharacterState = originalCharacterData.PlayerState;
@@ -143,7 +155,7 @@ namespace RPG2D.Testing
                 );
                 VerifyTerminalDialogue(
                     sceneTree,
-                    "Terminal",
+                    "GroundLayer/WorldObjects/Terminal",
                     "player_movement_terminal",
                     "PlayerMovementTest"
                 );
@@ -185,6 +197,11 @@ namespace RPG2D.Testing
                     sessionHost.Session.ShopState,
                     "ShopState after changing scenes"
                 );
+                AssertSame(
+                    originalDailyRoutine,
+                    sessionHost.Session.DailyRoutine,
+                    "DailyRoutine after changing scenes"
+                );
                 if (originalShopState.GetStock(integrationShop, "item_a") != 3)
                 {
                     throw new InvalidOperationException(
@@ -221,9 +238,70 @@ namespace RPG2D.Testing
                 );
                 VerifyTerminalDialogue(
                     sceneTree,
-                    "YSort/Terminal",
+                    "GroundLayer/WorldObjects/Terminal",
                     "terminal_intro",
                     "TerminalInteractionTest"
+                );
+
+                ChangeScene(sceneTree, HouseInteriorScenePath);
+                await WaitForFrames(sceneTree, 2);
+                VerifyNavigationScene(
+                    sceneTree,
+                    false,
+                    _houseInteriorSpawnCell,
+                    "Directly launched HouseInteriorTest"
+                );
+
+                Error fallbackExitResult = sessionHost.ExitInterior(
+                    WorldMapScenePath,
+                    _houseReturnCell
+                );
+                if (fallbackExitResult != Error.Ok)
+                {
+                    throw new InvalidOperationException(
+                        $"Could not leave a directly launched interior: {fallbackExitResult}."
+                    );
+                }
+                await WaitForFrames(sceneTree, 2);
+                VerifyNavigationScene(
+                    sceneTree,
+                    true,
+                    _houseReturnCell,
+                    "WorldMapTest after fallback exit"
+                );
+
+                GridMapTestController worldMap =
+                    sceneTree.CurrentScene as GridMapTestController
+                    ?? throw new InvalidOperationException("WorldMapTest has an unexpected root type.");
+                HouseEntranceController house =
+                    worldMap.GetNode<HouseEntranceController>("GroundLayer/WorldObjects/House");
+                PlayerController player =
+                    worldMap.GetNode<PlayerController>("GroundLayer/WorldObjects/Player");
+                house.Interact(player);
+                await WaitForFrames(sceneTree, 2);
+                VerifyNavigationScene(
+                    sceneTree,
+                    isWorldMap: false,
+                    _houseInteriorSpawnCell,
+                    "HouseInteriorTest after using the house entrance"
+                );
+
+                Error storedExitResult = sessionHost.ExitInterior(
+                    WorldMapScenePath,
+                    Vector2I.Zero
+                );
+                if (storedExitResult != Error.Ok)
+                {
+                    throw new InvalidOperationException(
+                        $"Could not return from the entered house: {storedExitResult}."
+                    );
+                }
+                await WaitForFrames(sceneTree, 2);
+                VerifyNavigationScene(
+                    sceneTree,
+                    isWorldMap: true,
+                    _houseReturnCell,
+                    "WorldMapTest after returning from the house"
                 );
 
                 GD.Print("GameSession scene-change integration test passed.");
@@ -239,6 +317,124 @@ namespace RPG2D.Testing
             }
 
             sceneTree.Quit(exitCode);
+        }
+
+        private static void VerifyAuthoredMapLayouts()
+        {
+            VerifyAuthoredMapLayout(GridMapScenePath, new[]
+            {
+                "############",
+                "#..........#",
+                "#..####....#",
+                "#..#..#....#",
+                "#..#..#....#",
+                "#..........#",
+                "#....##....#",
+                "############"
+            }, "GridMapTest");
+
+            VerifyAuthoredMapLayout(WorldMapScenePath, new[]
+            {
+                "##############",
+                "#............#",
+                "#............#",
+                "#..####......#",
+                "#............#",
+                "#............#",
+                "#............#",
+                "#............#",
+                "##############"
+            }, "WorldMapTest");
+
+            VerifyAuthoredMapLayout(HouseInteriorScenePath, new[]
+            {
+                "############",
+                "#..........#",
+                "#..##......#",
+                "#..........#",
+                "#..........#",
+                "#..........#",
+                "#..........#",
+                "######.#####"
+            }, "HouseInteriorTest");
+        }
+
+        private static void VerifyAuthoredMapLayout(
+            string scenePath,
+            string[] expectedRows,
+            string sceneName)
+        {
+            PackedScene packedScene = ResourceLoader.Load<PackedScene>(scenePath)
+                ?? throw new InvalidOperationException($"Could not load {sceneName}.");
+
+            Node sceneRoot = packedScene.Instantiate();
+            try
+            {
+                TileMapLayer groundLayer = sceneRoot.GetNode<TileMapLayer>("GroundLayer");
+                int expectedWidth = expectedRows[0].Length;
+                int expectedHeight = expectedRows.Length;
+                Rect2I usedRect = groundLayer.GetUsedRect();
+
+                if (usedRect.Position != Vector2I.Zero ||
+                    usedRect.Size != new Vector2I(expectedWidth, expectedHeight) ||
+                    groundLayer.GetUsedCells().Count != expectedWidth * expectedHeight)
+                {
+                    throw new InvalidOperationException(
+                        $"{sceneName} must contain its own {expectedWidth}x{expectedHeight} authored TileMap."
+                    );
+                }
+
+                for (int y = 0; y < expectedHeight; y++)
+                {
+                    for (int x = 0; x < expectedWidth; x++)
+                    {
+                        Vector2I cell = new(x, y);
+                        int expectedAtlasX = expectedRows[y][x] == '.' ? 0 : 1;
+
+                        if (groundLayer.GetCellSourceId(cell) != 0 ||
+                            groundLayer.GetCellAtlasCoords(cell) != new Vector2I(expectedAtlasX, 0))
+                        {
+                            throw new InvalidOperationException(
+                                $"{sceneName} has incorrect authored tile data at cell {cell}."
+                            );
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                sceneRoot.Free();
+            }
+        }
+
+        private static void VerifyNavigationScene(
+            SceneTree sceneTree,
+            bool isWorldMap,
+            Vector2I expectedPlayerCell,
+            string description)
+        {
+            if (sceneTree.CurrentScene is not GridMapTestController mapController)
+            {
+                throw new InvalidOperationException(
+                    $"{description} does not use GridMapTestController."
+                );
+            }
+
+            if (mapController.IsWorldMap != isWorldMap ||
+                mapController.IsHouseInterior == isWorldMap)
+            {
+                throw new InvalidOperationException(
+                    $"{description} has incorrect map mode flags."
+                );
+            }
+
+            if (mapController.CurrentPlayerCell != expectedPlayerCell)
+            {
+                throw new InvalidOperationException(
+                    $"{description} expected Player at {expectedPlayerCell}, " +
+                    $"but found {mapController.CurrentPlayerCell}."
+                );
+            }
         }
 
         private static void VerifyTerminalDialogue(
@@ -365,9 +561,8 @@ namespace RPG2D.Testing
             string sceneName
         )
         {
-            string relativePath = sceneName == "PlayerMovementTest"
-                ? "Player/PlayerInteractionController"
-                : "YSort/Player/PlayerInteractionController";
+            const string relativePath =
+                "GroundLayer/WorldObjects/Player/PlayerInteractionController";
 
             return sceneRoot.GetNode<PlayerInteractionController>(relativePath);
         }

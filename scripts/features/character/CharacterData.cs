@@ -18,7 +18,9 @@ namespace RPG2D.Features.Character
         internal CharacterStatusSnapshot(
             string characterId,
             int energy,
-            int fatigue,
+            double fatigue,
+            int cleanliness,
+            int workSkill,
             CharacterMood mood,
             string? currentOutfitId
         )
@@ -26,19 +28,23 @@ namespace RPG2D.Features.Character
             CharacterId = characterId;
             Energy = energy;
             Fatigue = fatigue;
+            Cleanliness = cleanliness;
+            WorkSkill = workSkill;
             Mood = mood;
             CurrentOutfitId = currentOutfitId;
         }
 
         public string CharacterId { get; }
         public int Energy { get; }
-        public int Fatigue { get; }
+        public double Fatigue { get; }
+        public int Cleanliness { get; }
+        public int WorkSkill { get; }
         public CharacterMood Mood { get; }
         public string? CurrentOutfitId { get; }
     }
 
     /// <summary>
-    /// Mutable runtime condition for one character. All mutations reject out-of-range values.
+    /// Mutable runtime condition for one character.
     /// </summary>
     public sealed class CharacterRuntimeState
     {
@@ -50,12 +56,16 @@ namespace RPG2D.Features.Character
             Profile = profile;
             Energy = MaximumCondition;
             Fatigue = MinimumCondition;
+            Cleanliness = MaximumCondition;
+            WorkSkill = MinimumCondition;
             Mood = CharacterMood.Calm;
         }
 
         public CharacterProfile Profile { get; }
         public int Energy { get; private set; }
-        public int Fatigue { get; private set; }
+        public double Fatigue { get; private set; }
+        public int Cleanliness { get; private set; }
+        public int WorkSkill { get; private set; }
         public CharacterMood Mood { get; private set; }
         public string? CurrentOutfitId { get; private set; }
 
@@ -71,15 +81,62 @@ namespace RPG2D.Features.Character
             return true;
         }
 
-        public bool TryChangeFatigue(int amount)
+        public bool TryChangeFatigue(double amount)
         {
-            long nextFatigue = (long)Fatigue + amount;
-            if (nextFatigue < MinimumCondition || nextFatigue > MaximumCondition)
+            double nextFatigue = Fatigue + amount;
+            if (double.IsNaN(amount) ||
+                double.IsInfinity(amount) ||
+                nextFatigue < MinimumCondition ||
+                nextFatigue > MaximumCondition)
             {
                 return false;
             }
 
-            Fatigue = (int)nextFatigue;
+            Fatigue = nextFatigue;
+            return true;
+        }
+
+        public void AddFatigue(double amount)
+        {
+            if (double.IsNaN(amount) || double.IsInfinity(amount) || amount <= 0)
+            {
+                return;
+            }
+
+            Fatigue = Math.Clamp(Fatigue + amount, MinimumCondition, MaximumCondition);
+        }
+
+        public void RestoreFatigue(double amount)
+        {
+            if (double.IsNaN(amount) || double.IsInfinity(amount) || amount <= 0)
+            {
+                return;
+            }
+
+            Fatigue = Math.Clamp(Fatigue - amount, MinimumCondition, MaximumCondition);
+        }
+
+        public bool TryChangeCleanliness(int amount)
+        {
+            long nextCleanliness = (long)Cleanliness + amount;
+            if (nextCleanliness < MinimumCondition || nextCleanliness > MaximumCondition)
+            {
+                return false;
+            }
+
+            Cleanliness = (int)nextCleanliness;
+            return true;
+        }
+
+        public bool TryChangeWorkSkill(int amount)
+        {
+            long nextSkill = (long)WorkSkill + amount;
+            if (nextSkill < MinimumCondition || nextSkill > MaximumCondition)
+            {
+                return false;
+            }
+
+            WorkSkill = (int)nextSkill;
             return true;
         }
 
@@ -113,6 +170,8 @@ namespace RPG2D.Features.Character
                 Profile.Id,
                 Energy,
                 Fatigue,
+                Cleanliness,
+                WorkSkill,
                 Mood,
                 CurrentOutfitId
             );
@@ -156,7 +215,6 @@ namespace RPG2D.Features.Character
         }
 
         public CharacterDatabase Database { get; }
-
         public CharacterRuntimeState PlayerState => _playerState;
 
         public bool TryGetState(string characterId, out CharacterRuntimeState state)

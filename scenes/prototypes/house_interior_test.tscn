@@ -1,0 +1,51 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" uid="uid://c8dcok153fo7b" path="res://scripts/testing/GridMapTestController.cs" id="1"]
+[ext_resource type="TileSet" uid="uid://bbfwfae70bgwc" path="res://assets/tilesets/grid_prototype_tileset.tres" id="2"]
+[ext_resource type="PackedScene" uid="uid://ctwgm2488hiic" path="res://scenes/characters/player.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/world/interactables/terminal.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/world/characters/npc.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/features/exploration/HouseEntranceController.cs" id="6"]
+[ext_resource type="Texture2D" path="res://assets/environment/interactables/house/house.png" id="7"]
+
+[node name="HouseInteriorTest" type="Node2D"]
+IsWorldMap = false
+script = ExtResource("1")
+PlayerInteractionControllerPath = NodePath("GroundLayer/WorldObjects/Player/PlayerInteractionController")
+IsHouseInterior = true
+PlayerStartCell = Vector2i(5, 5)
+TerminalCell = Vector2i(9, 2)
+NpcCell = Vector2i(3, 4)
+ExitCell = Vector2i(6, 7)
+ExteriorScenePath = "res://scenes/prototypes/world_map_test.tscn"
+ExteriorReturnCell = Vector2i(10, 4)
+
+[node name="GroundLayer" type="TileMapLayer" parent="." unique_id=1225159461]
+position = Vector2(-192, -128)
+tile_map_data = PackedByteArray("AAAAAAAAAAABAAAAAAABAAAAAAABAAAAAAACAAAAAAABAAAAAAADAAAAAAABAAAAAAAEAAAAAAABAAAAAAAFAAAAAAABAAAAAAAGAAAAAAABAAAAAAAHAAAAAAABAAAAAAAIAAAAAAABAAAAAAAJAAAAAAABAAAAAAAKAAAAAAABAAAAAAALAAAAAAABAAAAAAAAAAEAAAABAAAAAAABAAEAAAAAAAAAAAACAAEAAAAAAAAAAAADAAEAAAAAAAAAAAAEAAEAAAAAAAAAAAAFAAEAAAAAAAAAAAAGAAEAAAAAAAAAAAAHAAEAAAAAAAAAAAAIAAEAAAAAAAAAAAAJAAEAAAAAAAAAAAAKAAEAAAAAAAAAAAALAAEAAAABAAAAAAAAAAIAAAABAAAAAAABAAIAAAAAAAAAAAACAAIAAAAAAAAAAAADAAIAAAABAAAAAAAEAAIAAAABAAAAAAAFAAIAAAAAAAAAAAAGAAIAAAAAAAAAAAAHAAIAAAAAAAAAAAAIAAIAAAAAAAAAAAAJAAIAAAAAAAAAAAAKAAIAAAAAAAAAAAALAAIAAAABAAAAAAAAAAMAAAABAAAAAAABAAMAAAAAAAAAAAACAAMAAAAAAAAAAAADAAMAAAAAAAAAAAAEAAMAAAAAAAAAAAAFAAMAAAAAAAAAAAAGAAMAAAAAAAAAAAAHAAMAAAAAAAAAAAAIAAMAAAAAAAAAAAAJAAMAAAAAAAAAAAAKAAMAAAAAAAAAAAALAAMAAAABAAAAAAAAAAQAAAABAAAAAAABAAQAAAAAAAAAAAACAAQAAAAAAAAAAAADAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAAFAAQAAAAAAAAAAAAGAAQAAAAAAAAAAAAHAAQAAAAAAAAAAAAIAAQAAAAAAAAAAAAJAAQAAAAAAAAAAAAKAAQAAAAAAAAAAAALAAQAAAABAAAAAAAAAAUAAAABAAAAAAABAAUAAAAAAAAAAAACAAUAAAAAAAAAAAADAAUAAAAAAAAAAAAEAAUAAAAAAAAAAAAFAAUAAAAAAAAAAAAGAAUAAAAAAAAAAAAHAAUAAAAAAAAAAAAIAAUAAAAAAAAAAAAJAAUAAAAAAAAAAAAKAAUAAAAAAAAAAAALAAUAAAABAAAAAAAAAAYAAAABAAAAAAABAAYAAAAAAAAAAAACAAYAAAAAAAAAAAADAAYAAAAAAAAAAAAEAAYAAAAAAAAAAAAFAAYAAAAAAAAAAAAGAAYAAAAAAAAAAAAHAAYAAAAAAAAAAAAIAAYAAAAAAAAAAAAJAAYAAAAAAAAAAAAKAAYAAAAAAAAAAAALAAYAAAABAAAAAAAAAAcAAAABAAAAAAABAAcAAAABAAAAAAACAAcAAAABAAAAAAADAAcAAAABAAAAAAAEAAcAAAABAAAAAAAFAAcAAAABAAAAAAAGAAcAAAAAAAAAAAAHAAcAAAABAAAAAAAIAAcAAAABAAAAAAAJAAcAAAABAAAAAAAKAAcAAAABAAAAAAALAAcAAAABAAAAAAA=")
+tile_set = ExtResource("2")
+
+[node name="WorldObjects" type="Node2D" parent="GroundLayer" unique_id=606090208]
+y_sort_enabled = true
+
+[node name="Player" parent="GroundLayer/WorldObjects" unique_id=1309754658 instance=ExtResource("3")]
+position = Vector2(176, 176)
+
+[node name="Terminal" parent="GroundLayer/WorldObjects" unique_id=1178321807 instance=ExtResource("4")]
+visible = true
+position = Vector2(304, 80)
+
+[node name="Npc" parent="GroundLayer/WorldObjects" unique_id=2138529225 instance=ExtResource("5")]
+visible = true
+position = Vector2(112, 144)
+
+[node name="House" type="Node2D" parent="GroundLayer/WorldObjects"]
+visible = false
+position = Vector2(336, 144)
+script = ExtResource("6")
+ExteriorReturnCell = Vector2i(10, 4)
+InteriorSpawnCell = Vector2i(5, 5)
+
+[node name="Sprite2D" type="Sprite2D" parent="GroundLayer/WorldObjects/House"]
+texture = ExtResource("7")
+texture_filter = 1
