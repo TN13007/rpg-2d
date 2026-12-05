@@ -12,6 +12,7 @@ namespace RPG2D.Testing
     /// Grid-based exploration test. Movement, wall feedback and same-cell
     /// interaction are exercised together with the existing dialogue UI.
     /// </summary>
+    [Tool]
     public partial class GridMapTestController : GameplaySceneRoot
     {
         private const int AtlasSourceId = 0;
@@ -90,6 +91,12 @@ namespace RPG2D.Testing
 
         public override void _Ready()
         {
+            if (Engine.IsEditorHint())
+            {
+                ConfigureEditorPreview();
+                return;
+            }
+
             base._Ready();
 
             _groundLayer = GetNode<TileMapLayer>("GroundLayer");
@@ -188,6 +195,51 @@ namespace RPG2D.Testing
             }
 
             return input.Y < 0.0f ? Vector2I.Up : Vector2I.Down;
+        }
+
+        private void ConfigureEditorPreview()
+        {
+            _groundLayer = GetNode<TileMapLayer>("GroundLayer");
+            _groundLayer.ZIndex = -1;
+
+            if (IsWorldMap)
+            {
+                PopulateMap(_worldMapRows);
+            }
+            else if (IsHouseInterior)
+            {
+                PopulateMap(_houseInteriorRows);
+            }
+            else
+            {
+                PopulateMap(_defaultMapRows);
+            }
+
+            _groundLayer.Position = Vector2.Zero;
+
+            PlayerController player = GetNode<PlayerController>("GroundLayer/WorldObjects/Player");
+            player.Position = _groundLayer.MapToLocal(PlayerStartCell);
+
+            Node2D terminal = GetNode<Node2D>("GroundLayer/WorldObjects/Terminal");
+            Node2D npc = GetNode<Node2D>("GroundLayer/WorldObjects/Npc");
+            Node2D house = GetNode<Node2D>("GroundLayer/WorldObjects/House");
+
+            house.Visible = IsWorldMap;
+            terminal.Visible = !IsWorldMap;
+            npc.Visible = !IsWorldMap;
+
+            if (IsWorldMap)
+            {
+                return;
+            }
+
+            HashSet<Vector2I> reservedCells = new() { PlayerStartCell };
+            Vector2I terminalCell = FindNearestWalkableCell(TerminalCell, reservedCells);
+            reservedCells.Add(terminalCell);
+            Vector2I npcCell = FindNearestWalkableCell(NpcCell, reservedCells);
+
+            terminal.Position = _groundLayer.MapToLocal(terminalCell);
+            npc.Position = _groundLayer.MapToLocal(npcCell);
         }
 
         private void PopulateMap(IReadOnlyList<string> rows)
