@@ -46,23 +46,42 @@ namespace RPG2D.Bootstrap
             return result;
         }
 
-        public Error ExitInterior()
+        public Error ExitInterior(
+            string fallbackExteriorScenePath,
+            Vector2I fallbackReturnCell)
         {
-            if (string.IsNullOrWhiteSpace(_exteriorScenePath))
+            bool hasStoredReturnPoint = !string.IsNullOrWhiteSpace(_exteriorScenePath);
+            string targetScenePath = hasStoredReturnPoint
+                ? _exteriorScenePath
+                : fallbackExteriorScenePath;
+            Vector2I returnCell = hasStoredReturnPoint
+                ? _exteriorReturnCell
+                : fallbackReturnCell;
+
+            if (string.IsNullOrWhiteSpace(targetScenePath) ||
+                !ResourceLoader.Exists(targetScenePath))
             {
+                GD.PushError(
+                    $"Cannot exit interior: exterior scene '{targetScenePath}' does not exist."
+                );
                 return Error.InvalidParameter;
             }
 
-            _pendingPlayerCell = _exteriorReturnCell;
+            _pendingPlayerCell = returnCell;
             _hasPendingPlayerCell = true;
 
-            Error result = GetTree().ChangeSceneToFile(_exteriorScenePath);
+            Error result = GetTree().ChangeSceneToFile(targetScenePath);
             if (result != Error.Ok)
             {
                 _hasPendingPlayerCell = false;
+                GD.PushError(
+                    $"Could not load exterior scene '{targetScenePath}': {result}."
+                );
+                return result;
             }
 
-            return result;
+            _exteriorScenePath = string.Empty;
+            return Error.Ok;
         }
 
         public Vector2I ConsumePlayerStartCell(Vector2I fallbackCell)
